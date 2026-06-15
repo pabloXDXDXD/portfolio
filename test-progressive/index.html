@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pablo — Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+
+  <style>
+    /* ============================================================
+       RESET
+       ============================================================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ul { list-style: none; }
+    a { text-decoration: none; color: inherit; }
+
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+
+    /* ─── THEME REVEAL ────────────────────────────────── */
+    #theme-reveal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #040408;
+      z-index: 0;
+      clip-path: inset(0 100% 100% 0);
+      transition: background-color 0.7s ease;
+    }
+
+    /* ============================================================
+       RAW STATE
+       ============================================================ */
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #000;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.7s ease, color 0.6s ease;
+    }
+
+    h1 {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 3.8rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 0.8rem;
+      color: #000;
+      transition: color 0.5s ease;
+    }
+
+    p  { color: #000; transition: color 0.5s ease; }
+    a  { color: #00f; }
+
+    .bento {
+      width: 640px;
+      max-width: 94vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid transparent;
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      transition: border-color 0.6s ease, background-color 0.6s ease;
+    }
+    .bento > * {
+      border: 1px solid transparent;
+      opacity: 0;
+      transition: border-color 0.5s ease, background-color 0.4s ease;
+      cursor: pointer;
+    }
+    .bento-swap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
+      opacity: 1;
+      border: none;
+    }
+    .bento-swap > * {
+      border: 1px solid transparent;
+      opacity: 0;
+      transition: border-color 0.5s ease, background-color 0.4s ease;
+      cursor: pointer;
+    }
+    /* Proyectos: header colapsa a 0, swapContainer ocupa el resto */
+    .bento.mode-proyectos {
+      grid-template-rows: 0 1fr auto;
+    }
+    .bento.mode-proyectos .cell-header {
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .bento-swap.proyectos-active {
+      grid-auto-rows: minmax(0, 1fr);
+    }
+    .bento-swap.proyectos-active .project-block {
+      overflow: hidden;
+    }
+    .span-2 { grid-column: 1 / -1; }
+    .cell-main { opacity: 1; }
+
+    .cell-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem;
+    }
+    .logo { font-weight: 700; font-size: 0.9rem; letter-spacing: 3px; }
+    .nav-links { display: flex; gap: 1.2rem; }
+    .nav-links a { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; }
+
+    .cell-tagline {
+      padding: 0.9rem 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tagline { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 5px; }
+
+    .cell-main {
+      padding: 2rem 1.5rem 2rem 3rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .bio { font-size: 0.9rem; line-height: 1.6; max-width: 280px; opacity: 0; overflow: hidden; }
+
+    .cell-code {
+      padding: 2rem 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .code-block pre {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem; line-height: 1.8;
+    }
+
+    .cell-skills {
+      padding: 0.9rem 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 0.3rem 1rem;
+      font-size: 0.82rem;
+    }
+    .skill-dot { opacity: 0.3; user-select: none; }
+
+    .cell-cta {
+      padding: 0.9rem 1.5rem;
+      display: flex; align-items: center; justify-content: center; gap: 1rem;
+    }
+    .btn {
+      display: inline-block; padding: 0.65rem 1.5rem;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600;
+      line-height: 1;
+      border: none; cursor: pointer; letter-spacing: 0.5px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn-outline {       background: transparent;
+      border: none; }
+    .btn-primary { width: 140px; white-space: nowrap; }
+    .cell-footer {
+      padding: 0;
+      display: flex;
+      align-items: stretch;
+      font-size: 0.65rem;
+    }
+    .cell-footer p {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 0;
+      margin: 0;
+      border-right: 1px solid transparent;
+      transition: border-color 0.4s ease;
+    }
+
+    .lang-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.6rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .lang-toggle:hover {
+      color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.6rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+      flex-shrink: 0;
+    }
+    .theme-toggle:hover {
+      color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .icon-moon { display: none; }
+    .icon-sun { display: block; }
+    body.light .icon-sun { display: none; }
+    body.light .icon-moon { display: block; }
+    body.t .cell-footer p {
+      border-right-color: rgba(255, 255, 255, 0.06);
+    }
+    body.t .theme-toggle {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.7);
+    }
+    body.t .theme-toggle:hover {
+      color: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    /* ─── MAIN WRAP ───────────────────────────────────── */
+    .main-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .content-area {
+      position: relative;
+    }
+
+    /* ─── PROJECTS VIEW ──────────────────────────────── */
+    /* ─── PROJECT BLOCKS ─────────────────────────────── */
+    .project-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: 1.2rem 1.5rem;
+      cursor: pointer;
+      align-self: stretch;
+    }
+    .project-block .project-icon {
+      font-size: 1.5rem;
+      opacity: 0.5;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+    .project-block .project-info { flex: 1; min-width: 0; }
+    .project-block h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 0.3rem;
+    }
+    .project-block p {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 0.5rem;
+    }
+    .project-icon {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+      opacity: 0.6;
+      line-height: 1;
+    }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.6rem;
+    }
+    .project-tags span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      color: rgba(255, 255, 255, 0.35);
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── SIDE TABS (estilo bento) ──────────────────────── */
+    .side-tabs {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid transparent;
+    }
+    .side-tabs .tab {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.4rem;
+      padding: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-right: none;
+      color: rgba(255, 255, 255, 0.55);
+      opacity: 0;
+      cursor: pointer;
+      transition: opacity 0.5s ease 0.2s, color 0.3s, border-color 0.3s, background-color 0.4s ease;
+    }
+    .side-tabs .tab .tab-label {
+      display: block;
+      transform: rotate(-90deg);
+      white-space: nowrap;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    .side-tabs .tab:hover {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .side-tabs .tab.active {
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+
+    /* ============================================================
+       FINAL STATE (.t) — MONOCROMO: negro + blancos
+       ============================================================ */
+    body.t {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: #040408;
+      color: rgba(255, 255, 255, 0.6);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.t h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: -1px;
+    }
+
+    body.t p { color: rgba(255, 255, 255, 0.55); }
+
+    /* ─── BENTO ─────────────────────────────────────── */
+    body.t .bento {
+      border-color: rgba(255, 255, 255, 0.06);
+      background: #040408;
+    }
+    body.t .bento > *,
+    body.t .bento-swap > * { border-color: rgba(255, 255, 255, 0.06); }
+    body.t .cell-header { background: #040408; }
+    body.t .cell-code   { background: #040408; }
+
+    /* ─── LOGO ───────────────────────────────────────── */
+    body.t .logo {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* ─── NAV ────────────────────────────────────────── */
+    body.t .nav-links a {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+    body.t .nav-links a:hover { color: rgba(255, 255, 255, 0.92); }
+
+    /* ─── TAGLINE ────────────────────────────────────── */
+    body.t .tagline {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .name-part,
+    .im-part {
+      display: inline-block;
+      position: relative;
+      vertical-align: middle;
+      opacity: 0;
+    }
+    .name-row {
+      display: inline-block;
+      position: relative;
+      white-space: nowrap;
+      opacity: 1;
+    }
+
+    .pablo-shadow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: transparent;
+      -webkit-text-stroke: 0.75px rgba(255, 255, 255, 0.2);
+      font-style: italic;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity 0.6s ease 0.2s, transform 0.6s ease-out 0.2s;
+    }
+
+    .name-row.show-shadow .pablo-shadow {
+      opacity: 1;
+      transform: translate(6px, 6px);
+    }
+    .im-part {
+      opacity: 0;
+      margin-right: 0.4em;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .name-part { opacity: 0; }
+
+    /* ─── NAME TRANSITION ───────────────────────────── */
+    body.t .name-row {
+      display: inline-block;
+      position: relative;
+      white-space: nowrap;
+    }
+    body.t .name-part,
+    body.t .im-part {
+      display: inline-block;
+    }
+
+    /* ─── BIO ────────────────────────────────────────── */
+    body.t .bio {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ─── CODE ───────────────────────────────────────── */
+    body.t .code-block pre {
+      font-family: 'Inter', monospace;
+      font-size: 0.75rem;
+      line-height: 1.9;
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ─── SKILLS ─────────────────────────────────────── */
+    body.t .cell-skills span:not(.skill-dot) {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    body.t .skill-dot { color: rgba(255, 255, 255, 0.12); }
+
+    /* ─── BUTTONS ────────────────────────────────────── */
+    body.t .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+    body.t .btn-primary {
+      background: rgba(255, 255, 255, 0.92);
+      color: #040408;
+      width: 140px;
+    }
+    body.t .btn-primary:hover { background: rgba(255, 255, 255, 0.7); }
+    body.t .btn-outline {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.65);
+    }
+    body.t .btn-outline:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    body.t .cell-footer p {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.18);
+    }
+
+    body.t ::selection { background: rgba(255, 255, 255, 0.92); color: #040408; }
+
+    /* ─── TABS ────────────────────────────────────────── */
+    body.t .side-tabs {
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    body.t .side-tabs .tab {
+      opacity: 1;
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    body.t .side-tabs .tab.active {
+      border-color: inherit;
+    }
+
+    /* ─── THEME TOGGLE ──────────────────────────────── */
+    body.t.light {
+      background-color: #f5f0eb;
+      color: rgba(0, 0, 0, 0.82);
+    }
+    body.t.light h1 { color: rgba(0, 0, 0, 0.92); }
+    body.t.light p { color: rgba(0, 0, 0, 0.75); }
+    body.t.light .bento {
+      border-color: rgba(0, 0, 0, 0.22);
+      background: #f5f0eb;
+    }
+    body.t.light .bento > *,
+    body.t.light .bento-swap > * { border-color: rgba(0, 0, 0, 0.22); }
+    body.t.light .cell-header,
+    body.t.light .cell-code { background: #f5f0eb; }
+    body.t.light .nav-links a { color: rgba(0, 0, 0, 0.6); }
+    body.t.light .nav-links a:hover { color: rgba(0, 0, 0, 0.85); }
+    body.t.light .tagline { color: rgba(0, 0, 0, 0.82); }
+    body.t.light .cell-skills span:not(.skill-dot) { color: rgba(0, 0, 0, 0.78); }
+    body.t.light .skill-dot { color: rgba(0, 0, 0, 0.3); }
+    body.t.light .btn-primary {
+      background: rgba(0, 0, 0, 0.9);
+      color: #f5f0eb;
+      width: 140px;
+    }
+    body.t.light .btn-primary:hover { background: rgba(0, 0, 0, 0.7); }
+    body.t.light .btn-outline {
+      border-color: rgba(0, 0, 0, 0.3);
+      color: rgba(0, 0, 0, 0.78);
+    }
+    body.t.light .btn-outline:hover {
+      border-color: rgba(0, 0, 0, 0.5);
+      color: rgba(0, 0, 0, 0.9);
+    }
+    body.t.light .cell-footer p,
+    body.t.light .project-block p { color: rgba(0, 0, 0, 0.65); }
+    body.t.light .project-block {
+      background: rgba(0, 0, 0, 0.03);
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+    body.t.light .project-block h3 { color: rgba(0, 0, 0, 0.85); }
+    body.t.light .project-tags span { color: rgba(0, 0, 0, 0.55); }
+    body.t.light .code-block pre { color: rgba(0, 0, 0, 0.6); }
+    body.t.light .pablo-shadow {
+      -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.2);
+    }
+    body.t.light .side-tabs {
+      border-color: rgba(0, 0, 0, 0.25);
+    }
+    body.t.light .side-tabs .tab {
+      color: rgba(0, 0, 0, 0.6);
+      border-color: rgba(0, 0, 0, 0.25);
+    }
+    body.t.light .side-tabs .tab:hover { color: rgba(0, 0, 0, 0.8); }
+    body.t.light .side-tabs .tab.active {
+      color: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.06);
+    }
+    body.t.light .cell-footer p {
+      border-right-color: rgba(0, 0, 0, 0.22);
+    }
+    body.t.light .theme-toggle,
+    body.t.light .lang-toggle {
+      background: rgba(0, 0, 0, 0.22);
+      color: rgba(0, 0, 0, 0.7);
+    }
+    body.t.light .theme-toggle:hover,
+    body.t.light .lang-toggle:hover {
+      color: rgba(0, 0, 0, 0.95);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    body.t.light #theme-reveal {
+      background: #f5f0eb;
+    }
+
+    /* ─── FALLBACK (si anime.js no carga) ───────────── */
+    body.fallback {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: #040408;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    body.fallback h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    body.fallback .bento { border-color: rgba(255, 255, 255, 0.06); }
+    body.fallback .bento > * { border-color: rgba(255, 255, 255, 0.06); }
+    body.fallback .name-row { opacity: 1; }
+    body.fallback .bio { opacity: 1; }
+    body.fallback .im-part { opacity: 1; }
+    body.fallback .name-part { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="theme-reveal"></div>
+
+  <div class="main-wrap">
+
+    <nav class="side-tabs" aria-label="Navegación" data-i18n-aria="nav-aria">
+      <button class="tab" data-tab="proyectos"><span class="tab-label" data-i18n="tab-proyectos">Proyectos</span></button>
+      <button class="tab active" data-tab="inicio"><span class="tab-label" data-i18n="tab-inicio">Inicio</span></button>
+    </nav>
+
+    <div class="content-area">
+
+      <div class="bento">
+
+        <div class="cell-header span-2">
+          <span class="logo"></span>
+          <div class="nav-links">
+            <a href="#" data-i18n="nav-github">GitHub</a>
+            <a href="#" data-i18n="nav-email">Email</a>
+          </div>
+        </div>
+
+        <div class="bento-swap span-2">
+
+          <!-- ===== INICIO ===== -->
+          <div class="cell-tagline span-2" data-view="inicio">
+            <p class="tagline" data-i18n="tagline">Frontend Developer &amp; Creative Technologist</p>
+          </div>
+
+          <div class="cell-main" data-view="inicio">
+            <h1><span class="name-row"><span class="im-part" data-i18n="im-part">Soy </span><span class="name-part">Pablo<span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
+            <p class="bio" data-i18n="bio">
+              Frontend que no falla, diseños que no duelen.
+              React, TypeScript y mucho café de por medio.
+            </p>
+          </div>
+
+          <div class="cell-code" data-view="inicio">
+            <div class="code-block">
+            </div>
+          </div>
+
+          <div class="cell-skills span-2" data-view="inicio">
+            <span>React</span>
+            <span class="skill-dot">·</span>
+            <span>TypeScript</span>
+            <span class="skill-dot">·</span>
+            <span>Node.js</span>
+            <span class="skill-dot">·</span>
+            <span>Python</span>
+            <span class="skill-dot">·</span>
+            <span>Docker</span>
+          </div>
+
+          <div class="cell-cta span-2" data-view="inicio">
+            <button class="btn btn-primary" data-i18n="cta-contact">Contactarme</button>
+          </div>
+
+          <!-- ===== PROYECTOS ===== -->
+          <div class="project-block span-2" data-view="proyectos" style="display:none">
+            <span class="project-icon">▲</span>
+            <div class="project-info">
+              <h3 data-i18n="proj-1-title">FlowBoard</h3>
+              <p data-i18n="proj-1-desc">Dashboard interactivo con drag &amp; drop, widgets custom y temas dinámicos.</p>
+              <div class="project-tags">
+                <span>React</span>
+                <span>D3</span>
+                <span>WebSocket</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-block span-2" data-view="proyectos" style="display:none">
+            <span class="project-icon">◆</span>
+            <div class="project-info">
+              <h3 data-i18n="proj-2-title">PixelSync</h3>
+              <p data-i18n="proj-2-desc">Editor colaborativo en tiempo real con operational transforms y WebRTC.</p>
+              <div class="project-tags">
+                <span>TypeScript</span>
+                <span>CRDT</span>
+                <span>Canvas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-block span-2" data-view="proyectos" style="display:none">
+            <span class="project-icon">⊙</span>
+            <div class="project-info">
+              <h3 data-i18n="proj-3-title">Orbit UI</h3>
+              <p data-i18n="proj-3-desc">Sistema de componentes con animaciones, estados y documentación visual.</p>
+              <div class="project-tags">
+                <span>Storybook</span>
+                <span>CSS</span>
+                <span>A11y</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-block span-2" data-view="proyectos" style="display:none">
+            <span class="project-icon">▣</span>
+            <div class="project-info">
+              <h3 data-i18n="proj-4-title">Forge CLI</h3>
+              <p data-i18n="proj-4-desc">Herramienta de scaffolding para proyectos con templates y generación de código.</p>
+              <div class="project-tags">
+                <span>Node.js</span>
+                <span>CLI</span>
+                <span>AST</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="cell-footer span-2">
+          <p data-i18n="footer">&copy; 2026 &mdash; hecho con dedicaci&oacute;n y mucho, mucho esfuerzo</p>
+          <button class="lang-toggle" data-i18n="lang-label" data-i18n-aria="lang-label" aria-label="Cambiar idioma">ES</button>
+          <button class="theme-toggle" aria-label="Cambiar tema" data-i18n-aria="theme-aria">
+            <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+      </div>
+
+    </div>
+
+
+    </div>
+
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    const revealEl = document.getElementById('theme-reveal');
+
+    function run() {
+
+      // "I'm" aparece
+      anime({
+        targets: '.im-part',
+        opacity: [0, 1],
+        translateY: [-15, 0],
+        duration: 900,
+        easing: 'easeOutCubic',
+      });
+
+      // "Pablo" aparece después y se queda (sin el splash de desplazamiento)
+      setTimeout(function() {
+
+        anime({
+          targets: '.name-part',
+          opacity: [0, 1],
+          translateY: [-15, 0],
+          duration: 900,
+          easing: 'easeOutCubic',
+          complete: function() {
+
+            document.body.classList.add('t');
+
+            // Sombra outline de Pablo aparece
+            document.querySelector('.name-row').classList.add('show-shadow');
+
+            anime({
+              targets: revealEl,
+              clipPath: ['inset(0 100% 100% 0)', 'inset(0 0 0 0)'],
+              duration: 900,
+              easing: 'easeInOutCubic',
+            });
+
+            var start = 0;
+
+            // Bio
+            anime({
+              targets: '.bio',
+              opacity: [0, 1],
+              translateY: [8, 0],
+              duration: 500,
+              easing: 'easeOutExpo',
+              delay: start,
+            });
+
+            // Código (typewriter cíclico)
+            anime({
+              targets: '.cell-code',
+              opacity: [0, 1],
+              translateX: [-60, 0],
+              duration: 700,
+              easing: 'easeOutElastic(1, 0.6)',
+              delay: start + 80,
+              begin: function() {
+                var snippets = [
+                  ['> const dev = {', '  craft: "code",', '  vibe: "imparable"', '}'],
+                  ['> npm install', '  react next-typescript', '  @tailwind/postcss', '  + dependencias...', '✓ listo'],
+                  ['> git commit -m "feat:', '    agregar animaciones', '    con anime.js"', '', ' 3 files changed'],
+                  ['> function Component(', '  { title, onClick }', ') {', '  return <div>{title}</div>', '}'],
+                  ['> npx run dev', '', '  ▲ localhost:3000', '  ✓ ready in 2.3s', '  ✓ stable']
+                ];
+
+                var snippetIdx = 0;
+                var container = document.querySelector('.code-block');
+                var timer;
+
+                function typeSnippet(lines) {
+                  container.innerHTML = '';
+                  var allSpans = [];
+
+                  lines.forEach(function(line) {
+                    var pre = document.createElement('pre');
+                    line.split('').forEach(function(ch) {
+                      var span = document.createElement('span');
+                      span.textContent = ch;
+                      span.style.opacity = '0';
+                      pre.appendChild(span);
+                      allSpans.push(span);
+                    });
+                    container.appendChild(pre);
+                  });
+
+                  var idx = 0;
+                  function reveal() {
+                    if (idx >= allSpans.length) {
+                      timer = setTimeout(nextSnippet, 2500);
+                      return;
+                    }
+                    allSpans[idx].style.opacity = '1';
+                    idx++;
+                    setTimeout(reveal, 22);
+                  }
+                  reveal();
+                }
+
+                function nextSnippet() {
+                  snippetIdx = (snippetIdx + 1) % snippets.length;
+                  typeSnippet(snippets[snippetIdx]);
+                }
+
+                typeSnippet(snippets[0]);
+              }
+            });
+
+            // Tagline
+            anime({
+              targets: '.cell-tagline',
+              opacity: [0, 1],
+              translateY: [50, 0],
+              duration: 650,
+              easing: 'easeOutElastic(1, 0.5)',
+              delay: start + 150,
+            });
+
+            // Header
+            anime({
+              targets: '.cell-header',
+              opacity: [0, 1],
+              translateY: [30, 0],
+              duration: 600,
+              easing: 'easeOutElastic(0.8, 0.6)',
+              delay: start + 280,
+            });
+
+            // Skills
+            anime({
+              targets: '.cell-skills',
+              opacity: [0, 1],
+              translateY: [-45, 0],
+              duration: 650,
+              easing: 'easeOutElastic(1, 0.5)',
+              delay: start + 230,
+            });
+
+            // CTA
+            anime({
+              targets: '.cell-cta',
+              opacity: [0, 1],
+              translateY: [-35, 0],
+              duration: 600,
+              easing: 'easeOutElastic(0.9, 0.6)',
+              delay: start + 360,
+            });
+
+            // Footer
+            anime({
+              targets: '.cell-footer',
+              opacity: [0, 1],
+              translateY: [-25, 0],
+              duration: 550,
+              easing: 'easeOutElastic(0.8, 0.6)',
+              delay: start + 430,
+              complete: function() {
+                window.dispatchEvent(new CustomEvent('styles-complete'));
+              }
+            });
+
+          }
+        });
+
+      }, 600);
+    }
+
+    // Fallback: si anime.js no carga en 3s, mostrar contenido igual
+    var fbTimer = setTimeout(function() {
+      document.body.classList.add('fallback');
+      applyLanguage('en');
+      document.querySelectorAll('.bento > *, .name-row, .bio, .im-part, .name-part').forEach(function(el) {
+        el.style.opacity = '1';
+      });
+      var bio = document.querySelector('.bio');
+      if (bio) bio.style.height = bio.offsetHeight + 'px';
+    }, 3000);
+
+    if (typeof anime === 'undefined') {
+      const check = setInterval(() => {
+        if (typeof anime !== 'undefined') { clearInterval(check); clearTimeout(fbTimer); run(); }
+      }, 50);
+    } else {
+      clearTimeout(fbTimer);
+      setTimeout(run, 400);
+    }
+
+    // Tabs: animated swap entre Inicio y Proyectos
+    var tabs = document.querySelectorAll('.side-tabs .tab');
+    var currentView = 'inicio';
+
+    tabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        if (this.classList.contains('active')) return;
+        var target = this.dataset.tab;
+        if (target === currentView) return;
+
+        tabs.forEach(function(t) { t.classList.remove('active'); });
+        this.classList.add('active');
+
+        var currentBlocks = document.querySelectorAll('[data-view="' + currentView + '"]');
+        var targetBlocks = document.querySelectorAll('[data-view="' + target + '"]');
+        var swapContainer = document.querySelector('.bento-swap');
+
+        anime.remove(currentBlocks);
+        anime.remove(targetBlocks);
+
+        if (target === 'proyectos') {
+          // === INICIO → PROYECTOS: cascada desde derecha ===
+          var bento = document.querySelector('.bento');
+          // Fijo el alto total para que el footer no se mueva durante la transición
+          bento.style.height = bento.offsetHeight + 'px';
+          swapContainer.style.height = swapContainer.offsetHeight + 'px';
+
+          anime({
+            targets: currentBlocks,
+            opacity: [1, 0],
+            translateY: [0, -18],
+            duration: 280,
+            easing: 'easeOutCubic',
+            complete: function() {
+              currentBlocks.forEach(function(el) { el.style.display = 'none'; });
+              currentBlocks.forEach(function(el) { el.style.transform = ''; });
+
+              // Activo CSS Grid de proyectos: header colapsa a 0, swap 1fr
+              bento.classList.add('mode-proyectos');
+              // Libero altura fija del swapContainer — el outer grid lo controla
+              swapContainer.style.height = '';
+
+              targetBlocks.forEach(function(el) {
+                el.style.display = '';
+                el.style.opacity = '';
+                el.style.transform = '';
+              });
+              swapContainer.classList.add('proyectos-active');
+
+              requestAnimationFrame(function() {
+                anime({
+                  targets: targetBlocks,
+                  opacity: [0, 1],
+                  translateX: [80, 0],
+                  duration: 550,
+                  delay: anime.stagger(100),
+                  easing: 'easeOutCubic',
+                  complete: function() {
+                    targetBlocks.forEach(function(el) { el.style.transform = ''; });
+                    // Cambio a min-height para que no se encoja pero pueda crecer
+                    bento.style.minHeight = bento.offsetHeight + 'px';
+                    bento.style.height = '';
+                  }
+                });
+              });
+            }
+          });
+        } else {
+          // === PROYECTOS → INICIO: salen juntos ===
+          anime({
+            targets: currentBlocks,
+            opacity: [1, 0],
+            duration: 250,
+            easing: 'easeOutCubic',
+            complete: function() {
+              // Vuelvo a grid normal: header reaparece, swap vuelve a auto
+              var bento = document.querySelector('.bento');
+              bento.classList.remove('mode-proyectos');
+              bento.style.height = '';
+              bento.style.minHeight = '';
+              swapContainer.classList.remove('proyectos-active');
+              swapContainer.style.height = '';
+
+              currentBlocks.forEach(function(el) {
+                el.style.display = 'none';
+                el.style.transform = '';
+              });
+
+              targetBlocks.forEach(function(el) {
+                el.style.display = '';
+                // Forzar opacidad 0 para que anime arranque desde ahí
+                el.style.opacity = '0';
+                el.style.transform = '';
+              });
+
+              // Barajar orden de aparición
+              var shuffled = Array.from(targetBlocks);
+              for (var i = shuffled.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = shuffled[i];
+                shuffled[i] = shuffled[j];
+                shuffled[j] = tmp;
+              }
+
+              requestAnimationFrame(function() {
+                anime({
+                  targets: shuffled,
+                  opacity: 1,
+                  duration: 500,
+                  delay: anime.stagger(120),
+                  easing: 'easeOutCubic',
+                  complete: function() {
+                    targetBlocks.forEach(function(el) { el.style.transform = ''; });
+                  }
+                });
+              });
+            }
+          });
+        }
+
+        currentView = target;
+      });
+    });
+
+    // Theme toggle
+    var themeBtns = document.querySelectorAll('.theme-toggle');
+    themeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.body.classList.toggle('light');
+      });
+    });
+
+    // ─── IDIOMA ──────────────────────────────────────────
+    var langs = ['en', 'es', 'ja', 'zh'];
+    var langLabels = { en: 'EN', es: 'ES', ja: '日', zh: '中' };
+    var currentLang = 'en';
+
+    var i18n = {
+      'tab-proyectos': {
+        es: 'Proyectos', en: 'Projects', ja: 'プロジェクト', zh: '项目'
+      },
+      'tab-inicio': {
+        es: 'Inicio', en: 'Home', ja: 'ホーム', zh: '首页'
+      },
+      'nav-aria': {
+        es: 'Navegación', en: 'Navigation', ja: 'ナビゲーション', zh: '导航'
+      },
+      'nav-github': {
+        es: 'GitHub', en: 'GitHub', ja: 'GitHub', zh: 'GitHub'
+      },
+      'nav-email': {
+        es: 'Email', en: 'Email', ja: 'メール', zh: '邮件'
+      },
+      'tagline': {
+        es: 'Frontend Developer &amp; Creative Technologist',
+        en: 'Frontend Developer &amp; Creative Technologist',
+        ja: 'フロントエンド開発者 &amp; クリエイティブテクノロジスト',
+        zh: '前端开发者 &amp; 创意技术专家'
+      },
+      'bio': {
+        es: 'Frontend que no falla, diseños que no duelen. React, TypeScript y mucho café de por medio.',
+        en: 'Frontend that doesn\'t fail, designs that don\'t hurt. React, TypeScript and lots of coffee.',
+        ja: '失敗しないフロントエンド、痛くないデザイン。React、TypeScript、そしてたくさんのコーヒー。',
+        zh: '不会失败的前端，不会疼的设计。React、TypeScript 和大量的咖啡。'
+      },
+      'im-part': {
+        es: 'Soy ', en: "I'm ", ja: '私は ', zh: '我是 '
+      },
+      'cta-contact': {
+        es: 'Contactarme', en: 'Contact me', ja: '連絡する', zh: '联系我'
+      },
+      'footer': {
+        es: '&copy; 2026 &mdash; hecho con dedicación y mucho, mucho esfuerzo',
+        en: '&copy; 2026 &mdash; made with dedication and a lot of effort',
+        ja: '&copy; 2026 &mdash; 献身とたくさんの努力で作られました',
+        zh: '&copy; 2026 &mdash; 用奉献和大量努力制作'
+      },
+      'lang-label': {
+        es: 'Cambiar idioma', en: 'Change language', ja: '言語切替', zh: '切换语言'
+      },
+      'theme-aria': {
+        es: 'Cambiar tema', en: 'Toggle theme', ja: 'テーマ切替', zh: '切换主题'
+      },
+      'proj-1-title': {
+        es: 'FlowBoard', en: 'FlowBoard', ja: 'FlowBoard', zh: 'FlowBoard'
+      },
+      'proj-1-desc': {
+        es: 'Dashboard interactivo con drag &amp; drop, widgets custom y temas dinámicos.',
+        en: 'Interactive dashboard with drag &amp; drop, custom widgets, and dynamic themes.',
+        ja: 'ドラッグ＆ドロップ、カスタムウィジェット、動的テーマを備えたインタラクティブダッシュボード。',
+        zh: '具有拖放功能、自定义小部件和动态主题的交互式仪表板。'
+      },
+      'proj-2-title': {
+        es: 'PixelSync', en: 'PixelSync', ja: 'PixelSync', zh: 'PixelSync'
+      },
+      'proj-2-desc': {
+        es: 'Editor colaborativo en tiempo real con operational transforms y WebRTC.',
+        en: 'Real-time collaborative editor with operational transforms and WebRTC.',
+        ja: 'オペレーショナルトランスフォームとWebRTCによるリアルタイム共同編集エディター。',
+        zh: '使用操作转换和 WebRTC 的实时协作编辑器。'
+      },
+      'proj-3-title': {
+        es: 'Orbit UI', en: 'Orbit UI', ja: 'Orbit UI', zh: 'Orbit UI'
+      },
+      'proj-3-desc': {
+        es: 'Sistema de componentes con animaciones, estados y documentación visual.',
+        en: 'Component system with animations, states, and visual documentation.',
+        ja: 'アニメーション、状態、ビジュアルドキュメントを備えたコンポーネントシステム。',
+        zh: '具有动画、状态和可视化文档的组件系统。'
+      },
+      'proj-4-title': {
+        es: 'Forge CLI', en: 'Forge CLI', ja: 'Forge CLI', zh: 'Forge CLI'
+      },
+      'proj-4-desc': {
+        es: 'Herramienta de scaffolding para proyectos con templates y generación de código.',
+        en: 'Scaffolding tool for projects with templates and code generation.',
+        ja: 'テンプレートとコード生成を使用したプロジェクトのスキャフォールディングツール。',
+        zh: '使用模板和代码生成的项目脚手架工具。'
+      }
+    };
+
+    function applyLanguage(lang) {
+      // Texto de elementos con data-i18n
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.dataset.i18n;
+        if (i18n[key] && i18n[key][lang]) {
+          el.innerHTML = i18n[key][lang];
+        }
+      });
+      // aria-label con data-i18n-aria
+      document.querySelectorAll('[data-i18n-aria]').forEach(function(el) {
+        var key = el.dataset.i18nAria;
+        if (i18n[key] && i18n[key][lang]) {
+          el.setAttribute('aria-label', i18n[key][lang]);
+        }
+      });
+      // Botón de idioma: muestra el código
+      document.querySelector('.lang-toggle').textContent = langLabels[lang];
+      currentLang = lang;
+    }
+
+    var langBtn = document.querySelector('.lang-toggle');
+    langBtn.addEventListener('click', function() {
+      var idx = langs.indexOf(currentLang);
+      var next = langs[(idx + 1) % langs.length];
+      applyLanguage(next);
+    });
+
+    // Inicializar idioma por defecto (inglés)
+    applyLanguage('en');
+
+    // Fijo altura del bio tras la animación inicial para que el texto se ajuste sin estirar
+    window.addEventListener('styles-complete', function() {
+      var bio = document.querySelector('.bio');
+      if (bio && !bio.style.height) {
+        bio.style.height = bio.offsetHeight + 'px';
+      }
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
