@@ -626,7 +626,7 @@
           </div>
 
           <div class="cell-main" data-view="inicio">
-            <h1><span class="name-row"><span class="im-part" data-i18n="im-part">Soy </span><span class="name-part"><span data-i18n="pablo-name">Pablo</span><span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
+            <h1><span class="name-row"><span class="im-part" data-i18n="im-part" data-scramble-group="name-line">Soy </span><span class="name-part"><span data-i18n="pablo-name" data-scramble-group="name-line">Pablo</span><span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
             <p class="bio" data-i18n="bio">
               Frontend que no falla, diseños que no duelen.
               React, TypeScript y mucho café de por medio.
@@ -1203,26 +1203,88 @@
       });
     }
 
+    // Scramble grupal: varios elementos se animan como un solo texto
+    function scrambleGroup(items, duration) {
+      var totalLen = 0;
+      items.forEach(function(item) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = item.html;
+        item.finalText = tmp.textContent;
+        totalLen += item.finalText.length;
+      });
+      if (totalLen === 0) {
+        items.forEach(function(item) { item.el.innerHTML = item.html; });
+        return;
+      }
+
+      var state = { progress: 0 };
+      anime({
+        targets: state,
+        progress: 1,
+        duration: duration || 800,
+        easing: 'easeOutCubic',
+        update: function() {
+          var globalRevealed = Math.floor(state.progress * totalLen);
+          var accum = 0;
+          items.forEach(function(item) {
+            var elLen = item.finalText.length;
+            var localRevealed = Math.max(0, Math.min(elLen, globalRevealed - accum));
+            var result = '';
+            for (var i = 0; i < elLen; i++) {
+              if (i < localRevealed) {
+                result += item.finalText[i];
+              } else {
+                result += scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+              }
+            }
+            item.el.textContent = result;
+            accum += elLen;
+          });
+        },
+        complete: function() {
+          items.forEach(function(item) { item.el.innerHTML = item.html; });
+        }
+      });
+    }
+
     function applyLanguage(lang, noScramble) {
-      // Texto visible con efecto scramble (cascade)
-      var textEls = [];
+      // Recorrer en orden de documento (tabs → header → tagline → ...)
+      var allItems = [];
       document.querySelectorAll('[data-i18n]').forEach(function(el) {
-        // Saltar el botón de idioma — se setea directo abajo
         if (el.classList.contains('lang-toggle')) return;
         var key = el.dataset.i18n;
         if (i18n[key] && i18n[key][lang]) {
-          if (noScramble) {
-            el.innerHTML = i18n[key][lang];
-          } else {
-            textEls.push({ el: el, html: i18n[key][lang] });
-          }
+          allItems.push({
+            el: el,
+            html: i18n[key][lang],
+            group: el.dataset.scrambleGroup || null
+          });
         }
       });
 
-      if (!noScramble) {
-        textEls.forEach(function(item, i) {
+      if (noScramble) {
+        allItems.forEach(function(item) { item.el.innerHTML = item.html; });
+      } else {
+        // Armar grupos por data-scramble-group (consecutivos)
+        var groups = [];
+        var current = null;
+        allItems.forEach(function(item) {
+          if (current && current.group === item.group && item.group) {
+            current.items.push(item);
+          } else {
+            current = { group: item.group, items: [item] };
+            groups.push(current);
+          }
+        });
+
+        // Cada grupo se anima con stagger en orden visual
+        groups.forEach(function(group, i) {
           setTimeout(function() {
-            scrambleText(item.el, item.html, 800);
+            if (group.items.length === 1 && !group.group) {
+              scrambleText(group.items[0].el, group.items[0].html, 800);
+            } else {
+              scrambleGroup(group.items, 800);
+            }
           }, i * 100);
         });
       }
