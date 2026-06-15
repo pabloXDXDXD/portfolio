@@ -1161,29 +1161,33 @@
       var len = finalText.length;
       if (!len) { el.innerHTML = finalHTML; return; }
 
-      // Guardar dimensiones originales para restaurar al final
-      var origW = el.style.width;
-      var origH = el.style.height;
+      // Medir alto exacto del texto final con un clon
+      var clone = document.createElement(el.tagName);
+      var cs = window.getComputedStyle(el);
+      clone.style.cssText = [
+        'position:fixed;top:-9999px;left:-9999px;height:auto;',
+        'width:' + el.offsetWidth + 'px;overflow:visible;',
+        'font-family:' + cs.fontFamily + ';',
+        'font-size:' + cs.fontSize + ';',
+        'font-weight:' + cs.fontWeight + ';',
+        'line-height:' + cs.lineHeight + ';',
+        'letter-spacing:' + cs.letterSpacing + ';',
+        'padding-top:' + cs.paddingTop + ';',
+        'padding-bottom:' + cs.paddingBottom + ';',
+        'padding-left:' + cs.paddingLeft + ';',
+        'padding-right:' + cs.paddingRight + ';',
+        'white-space:' + (cs.whiteSpace === 'normal' ? 'normal' : cs.whiteSpace) + ';',
+        'word-wrap:' + cs.wordWrap + ';',
+        'box-sizing:' + cs.boxSizing + ';'
+      ].join('');
+      clone.textContent = finalText;
+      document.body.appendChild(clone);
+      var finalH = clone.offsetHeight;
+      document.body.removeChild(clone);
 
-      // Bio: pre-dimensionar al alto exacto del texto final
-      if (el.classList.contains('bio')) {
-        var clone = el.cloneNode(false);
-        clone.style.cssText = el.style.cssText;
-        clone.style.position = 'fixed';
-        clone.style.top = '-9999px';
-        clone.style.left = '-9999px';
-        clone.style.height = 'auto';
-        clone.style.width = el.offsetWidth + 'px';
-        clone.textContent = finalText;
-        document.body.appendChild(clone);
-        var finalH = clone.offsetHeight;
-        document.body.removeChild(clone);
-        if (finalH > 0) { el.style.height = finalH + 'px'; }
-      }
-
-      // Fijar dimensiones actuales para evitar saltos durante el scramble
+      // Fijar al tamaño del texto final — NO se restaura
       el.style.width = el.offsetWidth + 'px';
-      if (!origH) { el.style.height = el.offsetHeight + 'px'; }
+      el.style.height = finalH + 'px';
 
       var state = { progress: 0 };
       anime({
@@ -1202,8 +1206,7 @@
         },
         complete: function() {
           el.innerHTML = finalHTML;
-          el.style.width = origW;
-          el.style.height = origH;
+          // NO restaurar — dimensiones fijas para siempre
         }
       });
     }
@@ -1217,11 +1220,30 @@
         item.finalText = tmp.textContent;
         totalLen += item.finalText.length;
 
-        // Fijar dimensiones para evitar saltos
-        item.origW = item.el.style.width;
-        item.origH = item.el.style.height;
+        // Pre-dimensionar cada elemento al tamaño de su texto final
+        var clone = document.createElement(item.el.tagName);
+        var cs = window.getComputedStyle(item.el);
+        clone.style.cssText = [
+          'position:fixed;top:-9999px;left:-9999px;height:auto;',
+          'width:' + item.el.offsetWidth + 'px;overflow:visible;',
+          'font-family:' + cs.fontFamily + ';',
+          'font-size:' + cs.fontSize + ';',
+          'font-weight:' + cs.fontWeight + ';',
+          'line-height:' + cs.lineHeight + ';',
+          'letter-spacing:' + cs.letterSpacing + ';',
+          'padding-top:' + cs.paddingTop + ';',
+          'padding-bottom:' + cs.paddingBottom + ';',
+          'padding-left:' + cs.paddingLeft + ';',
+          'padding-right:' + cs.paddingRight + ';',
+          'box-sizing:' + cs.boxSizing + ';'
+        ].join('');
+        clone.textContent = item.finalText;
+        document.body.appendChild(clone);
+        var finalH = clone.offsetHeight;
+        document.body.removeChild(clone);
+
         item.el.style.width = item.el.offsetWidth + 'px';
-        if (!item.origH) { item.el.style.height = item.el.offsetHeight + 'px'; }
+        item.el.style.height = finalH + 'px';
       });
       if (totalLen === 0) {
         items.forEach(function(item) { item.el.innerHTML = item.html; });
@@ -1252,8 +1274,7 @@
         complete: function() {
           items.forEach(function(item) {
             item.el.innerHTML = item.html;
-            item.el.style.width = item.origW;
-            item.el.style.height = item.origH;
+            // NO restaurar — dimensiones fijas para siempre
           });
         }
       });
