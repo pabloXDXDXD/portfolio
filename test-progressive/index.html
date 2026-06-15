@@ -1148,22 +1148,63 @@
       }
     };
 
+    // ─── SCRAMBLE TEXT (anime.js) ──────────────────────────
+    var scrambleChars = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&+';
+
+    function scrambleText(el, finalHTML, duration) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = finalHTML;
+      var finalText = tmp.textContent;
+      var len = finalText.length;
+      if (!len) { el.innerHTML = finalHTML; return; }
+
+      var state = { progress: 0 };
+      anime({
+        targets: state,
+        progress: 1,
+        duration: duration || 500,
+        easing: 'easeOutCubic',
+        update: function() {
+          var revealed = Math.floor(state.progress * len);
+          var result = '';
+          for (var i = 0; i < len; i++) {
+            if (i < revealed) {
+              result += finalText[i];
+            } else {
+              result += scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+            }
+          }
+          el.textContent = result;
+        },
+        complete: function() {
+          el.innerHTML = finalHTML;
+        }
+      });
+    }
+
     function applyLanguage(lang) {
-      // Texto de elementos con data-i18n
+      // Texto visible con efecto scramble (cascade)
+      var textEls = [];
       document.querySelectorAll('[data-i18n]').forEach(function(el) {
         var key = el.dataset.i18n;
         if (i18n[key] && i18n[key][lang]) {
-          el.innerHTML = i18n[key][lang];
+          textEls.push({ el: el, html: i18n[key][lang] });
         }
       });
-      // aria-label con data-i18n-aria
+      textEls.forEach(function(item, i) {
+        setTimeout(function() {
+          scrambleText(item.el, item.html, 450);
+        }, i * 70);
+      });
+
+      // aria-label (inmediato, no visible)
       document.querySelectorAll('[data-i18n-aria]').forEach(function(el) {
         var key = el.dataset.i18nAria;
         if (i18n[key] && i18n[key][lang]) {
           el.setAttribute('aria-label', i18n[key][lang]);
         }
       });
-      // Botón de idioma: muestra el código
+      // Indicador del botón idioma
       document.querySelector('.lang-toggle').textContent = langLabels[lang];
       currentLang = lang;
     }
