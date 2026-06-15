@@ -1154,6 +1154,22 @@
     // ─── SCRAMBLE TEXT (anime.js) ──────────────────────────
     var scrambleChars = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&+';
 
+    function lockSize(el) {
+      var w = el.offsetWidth, h = el.offsetHeight;
+      el.style.minWidth = w + 'px';
+      el.style.maxWidth = w + 'px';
+      el.style.minHeight = h + 'px';
+      el.style.maxHeight = h + 'px';
+      el.style.overflow = 'hidden';
+    }
+    function unlockSize(el) {
+      el.style.minWidth = '';
+      el.style.maxWidth = '';
+      el.style.minHeight = '';
+      el.style.maxHeight = '';
+      el.style.overflow = '';
+    }
+
     function scrambleText(el, finalHTML, duration) {
       var tmp = document.createElement('div');
       tmp.innerHTML = finalHTML;
@@ -1161,33 +1177,7 @@
       var len = finalText.length;
       if (!len) { el.innerHTML = finalHTML; return; }
 
-      // Medir alto exacto del texto final con un clon
-      var clone = document.createElement(el.tagName);
-      var cs = window.getComputedStyle(el);
-      clone.style.cssText = [
-        'position:fixed;top:-9999px;left:-9999px;height:auto;',
-        'width:' + el.offsetWidth + 'px;overflow:visible;',
-        'font-family:' + cs.fontFamily + ';',
-        'font-size:' + cs.fontSize + ';',
-        'font-weight:' + cs.fontWeight + ';',
-        'line-height:' + cs.lineHeight + ';',
-        'letter-spacing:' + cs.letterSpacing + ';',
-        'padding-top:' + cs.paddingTop + ';',
-        'padding-bottom:' + cs.paddingBottom + ';',
-        'padding-left:' + cs.paddingLeft + ';',
-        'padding-right:' + cs.paddingRight + ';',
-        'white-space:' + (cs.whiteSpace === 'normal' ? 'normal' : cs.whiteSpace) + ';',
-        'word-wrap:' + cs.wordWrap + ';',
-        'box-sizing:' + cs.boxSizing + ';'
-      ].join('');
-      clone.textContent = finalText;
-      document.body.appendChild(clone);
-      var finalH = clone.offsetHeight;
-      document.body.removeChild(clone);
-
-      // Fijar al tamaño del texto final — NO se restaura
-      el.style.width = el.offsetWidth + 'px';
-      el.style.height = finalH + 'px';
+      lockSize(el);
 
       var state = { progress: 0 };
       anime({
@@ -1206,7 +1196,7 @@
         },
         complete: function() {
           el.innerHTML = finalHTML;
-          // NO restaurar — dimensiones fijas para siempre
+          unlockSize(el);
         }
       });
     }
@@ -1219,31 +1209,7 @@
         tmp.innerHTML = item.html;
         item.finalText = tmp.textContent;
         totalLen += item.finalText.length;
-
-        // Pre-dimensionar cada elemento al tamaño de su texto final
-        var clone = document.createElement(item.el.tagName);
-        var cs = window.getComputedStyle(item.el);
-        clone.style.cssText = [
-          'position:fixed;top:-9999px;left:-9999px;height:auto;',
-          'width:' + item.el.offsetWidth + 'px;overflow:visible;',
-          'font-family:' + cs.fontFamily + ';',
-          'font-size:' + cs.fontSize + ';',
-          'font-weight:' + cs.fontWeight + ';',
-          'line-height:' + cs.lineHeight + ';',
-          'letter-spacing:' + cs.letterSpacing + ';',
-          'padding-top:' + cs.paddingTop + ';',
-          'padding-bottom:' + cs.paddingBottom + ';',
-          'padding-left:' + cs.paddingLeft + ';',
-          'padding-right:' + cs.paddingRight + ';',
-          'box-sizing:' + cs.boxSizing + ';'
-        ].join('');
-        clone.textContent = item.finalText;
-        document.body.appendChild(clone);
-        var finalH = clone.offsetHeight;
-        document.body.removeChild(clone);
-
-        item.el.style.width = item.el.offsetWidth + 'px';
-        item.el.style.height = finalH + 'px';
+        lockSize(item.el);
       });
       if (totalLen === 0) {
         items.forEach(function(item) { item.el.innerHTML = item.html; });
@@ -1274,7 +1240,7 @@
         complete: function() {
           items.forEach(function(item) {
             item.el.innerHTML = item.html;
-            // NO restaurar — dimensiones fijas para siempre
+            unlockSize(item.el);
           });
         }
       });
