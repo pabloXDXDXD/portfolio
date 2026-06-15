@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700;800&family=Anton&family=Archivo+Black&display=swap" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 
@@ -246,24 +246,63 @@
     .project-block {
       display: flex;
       align-items: flex-start;
-      gap: 1.2rem;
+      gap: 1rem;
       padding: 1.2rem 1.5rem;
-      cursor: pointer;
       align-self: stretch;
+      position: relative;
     }
-    .project-block .project-icon {
-      font-size: 1.5rem;
-      opacity: 0.5;
-      flex-shrink: 0;
-      margin-top: 0.15rem;
+
+    .project-number {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 4rem;
+      color: rgba(255, 255, 255, 0.06);
+      position: absolute;
+      top: -0.15rem;
+      right: 0.2rem;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.5px;
     }
+
+    .project-code-link {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: rgba(255, 255, 255, 0.2);
+      text-decoration: none;
+      padding: 0.4rem 0.7rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: none;
+      border-bottom: none;
+      line-height: 1;
+      transition: color 0.2s, background 0.2s;
+    }
+    .project-code-link:hover {
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    body.t.light .project-code-link {
+      color: rgba(0, 0, 0, 0.3);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    body.t.light .project-code-link:hover {
+      color: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
     .project-block .project-info { flex: 1; min-width: 0; }
     .project-block h3 {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 0.3rem;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 0.15rem;
+      letter-spacing: -0.3px;
     }
     .project-block p {
       font-family: 'Inter', sans-serif;
@@ -272,22 +311,23 @@
       color: rgba(255, 255, 255, 0.45);
       margin-bottom: 0.5rem;
     }
-    .project-icon {
-      font-size: 1.4rem;
-      margin-bottom: 0.4rem;
-      opacity: 0.6;
-      line-height: 1;
-    }
     .project-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.3rem 0.6rem;
+      align-items: center;
     }
     .project-tags span {
       font-family: 'Inter', sans-serif;
       font-size: 0.6rem;
       color: rgba(255, 255, 255, 0.35);
       letter-spacing: 0.5px;
+    }
+    .project-tags .tag-dot {
+      color: rgba(255, 255, 255, 0.13);
+      margin: 0 0.45rem;
+      font-size: 0.7rem;
+      line-height: 1;
+      user-select: none;
     }
 
     /* ─── SIDE TABS (estilo bento) ──────────────────────── */
@@ -541,8 +581,10 @@
       background: rgba(0, 0, 0, 0.03);
       border-color: rgba(0, 0, 0, 0.2);
     }
-    body.t.light .project-block h3 { color: rgba(0, 0, 0, 0.85); }
+    body.t.light .project-block h3 { color: rgba(0, 0, 0, 0.88); }
+    body.t.light .project-number { color: rgba(0, 0, 0, 0.08); }
     body.t.light .project-tags span { color: rgba(0, 0, 0, 0.55); }
+    body.t.light .project-tags .tag-dot { color: rgba(0, 0, 0, 0.2); }
     body.t.light .code-block pre { color: rgba(0, 0, 0, 0.6); }
     body.t.light .pablo-shadow {
       -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.2);
@@ -593,6 +635,12 @@
     body.fallback .bio { opacity: 1; }
     body.fallback .im-part { opacity: 1; }
     body.fallback .name-part { opacity: 1; }
+
+    /* ─── MOBILE ──────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .cell-code { display: none; }
+      .cell-main { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -656,55 +704,37 @@
 
           <!-- ===== PROYECTOS ===== -->
           <div class="project-block span-2" data-view="proyectos" style="display:none">
-            <span class="project-icon">▲</span>
+            <span class="project-number">01</span>
             <div class="project-info">
-              <h3 data-i18n="proj-1-title">FlowBoard</h3>
-              <p data-i18n="proj-1-desc">Dashboard interactivo con drag &amp; drop, widgets custom y temas dinámicos.</p>
+              <h3 data-i18n="proj-1-title">Benso</h3>
+              <p data-i18n="proj-1-desc">Consultoría y Soluciones Digitales — sitio web corporativo con servicios, galería y contacto.</p>
               <div class="project-tags">
-                <span>React</span>
-                <span>D3</span>
-                <span>WebSocket</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="project-block span-2" data-view="proyectos" style="display:none">
-            <span class="project-icon">◆</span>
-            <div class="project-info">
-              <h3 data-i18n="proj-2-title">PixelSync</h3>
-              <p data-i18n="proj-2-desc">Editor colaborativo en tiempo real con operational transforms y WebRTC.</p>
-              <div class="project-tags">
-                <span>TypeScript</span>
-                <span>CRDT</span>
-                <span>Canvas</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="project-block span-2" data-view="proyectos" style="display:none">
-            <span class="project-icon">⊙</span>
-            <div class="project-info">
-              <h3 data-i18n="proj-3-title">Orbit UI</h3>
-              <p data-i18n="proj-3-desc">Sistema de componentes con animaciones, estados y documentación visual.</p>
-              <div class="project-tags">
-                <span>Storybook</span>
+                <span>HTML</span>
+                <span class="tag-dot">·</span>
                 <span>CSS</span>
-                <span>A11y</span>
+                <span class="tag-dot">·</span>
+                <span>JavaScript</span>
               </div>
             </div>
+            <a class="project-code-link" href="https://github.com/pabloXDXDXD/bensofcg" target="_blank" rel="noopener" data-i18n="proj-code">Ver código en GitHub</a>
           </div>
 
           <div class="project-block span-2" data-view="proyectos" style="display:none">
-            <span class="project-icon">▣</span>
+            <span class="project-number">02</span>
             <div class="project-info">
-              <h3 data-i18n="proj-4-title">Forge CLI</h3>
-              <p data-i18n="proj-4-desc">Herramienta de scaffolding para proyectos con templates y generación de código.</p>
+              <h3 data-i18n="proj-2-title">SIGESAT</h3>
+              <p data-i18n="proj-2-desc">Sistema de Gestión de Satisfacción — encuestas de clientes con reportes PDF/Excel.</p>
               <div class="project-tags">
-                <span>Node.js</span>
-                <span>CLI</span>
-                <span>AST</span>
+                <span>Python</span>
+                <span class="tag-dot">·</span>
+                <span>Flask</span>
+                <span class="tag-dot">·</span>
+                <span>SQLAlchemy</span>
+                <span class="tag-dot">·</span>
+                <span>Bootstrap</span>
               </div>
             </div>
+            <a class="project-code-link" href="https://github.com/pabloXDXDXD/sigesat" target="_blank" rel="noopener" data-i18n="proj-code">Ver código en GitHub</a>
           </div>
 
         </div>
@@ -914,8 +944,6 @@
       document.querySelectorAll('.bento > *, .name-row, .bio, .im-part, .name-part').forEach(function(el) {
         el.style.opacity = '1';
       });
-      var bio = document.querySelector('.bio');
-      if (bio) bio.style.height = bio.offsetHeight + 'px';
     }, 3000);
 
     if (typeof anime === 'undefined') {
@@ -1114,40 +1142,28 @@
         es: 'Cambiar tema', en: 'Toggle theme', ja: 'テーマ切替', zh: '切换主题'
       },
       'proj-1-title': {
-        es: 'FlowBoard', en: 'FlowBoard', ja: 'FlowBoard', zh: 'FlowBoard'
+        es: 'Benso', en: 'Benso', ja: 'Benso', zh: 'Benso'
       },
       'proj-1-desc': {
-        es: 'Dashboard interactivo con drag &amp; drop, widgets custom y temas dinámicos.',
-        en: 'Interactive dashboard with drag &amp; drop, custom widgets, and dynamic themes.',
-        ja: 'ドラッグ＆ドロップ、カスタムウィジェット、動的テーマを備えたインタラクティブダッシュボード。',
-        zh: '具有拖放功能、自定义小部件和动态主题的交互式仪表板。'
+        es: 'Consultoría y Soluciones Digitales — sitio web corporativo con servicios, galería y contacto.',
+        en: 'Consulting &amp; Digital Solutions — corporate website with services, gallery, and contact.',
+        ja: 'コンサルティング＆デジタルソリューション — サービス、ギャラリー、お問い合わせを備えたコーポレートサイト。',
+        zh: '咨询与数字解决方案 — 具有服务、画廊和联系功能的企业网站。'
       },
       'proj-2-title': {
-        es: 'PixelSync', en: 'PixelSync', ja: 'PixelSync', zh: 'PixelSync'
+        es: 'SIGESAT', en: 'SIGESAT', ja: 'SIGESAT', zh: 'SIGESAT'
       },
       'proj-2-desc': {
-        es: 'Editor colaborativo en tiempo real con operational transforms y WebRTC.',
-        en: 'Real-time collaborative editor with operational transforms and WebRTC.',
-        ja: 'オペレーショナルトランスフォームとWebRTCによるリアルタイム共同編集エディター。',
-        zh: '使用操作转换和 WebRTC 的实时协作编辑器。'
+        es: 'Sistema de Gestión de Satisfacción — encuestas de clientes con reportes PDF/Excel.',
+        en: 'Satisfaction Management System — customer surveys with PDF/Excel reports.',
+        ja: '満足度管理システム — PDF/Excelレポート対応の顧客アンケート。',
+        zh: '满意度管理系统 — 支持PDF/Excel报告的客户调查。'
       },
-      'proj-3-title': {
-        es: 'Orbit UI', en: 'Orbit UI', ja: 'Orbit UI', zh: 'Orbit UI'
-      },
-      'proj-3-desc': {
-        es: 'Sistema de componentes con animaciones, estados y documentación visual.',
-        en: 'Component system with animations, states, and visual documentation.',
-        ja: 'アニメーション、状態、ビジュアルドキュメントを備えたコンポーネントシステム。',
-        zh: '具有动画、状态和可视化文档的组件系统。'
-      },
-      'proj-4-title': {
-        es: 'Forge CLI', en: 'Forge CLI', ja: 'Forge CLI', zh: 'Forge CLI'
-      },
-      'proj-4-desc': {
-        es: 'Herramienta de scaffolding para proyectos con templates y generación de código.',
-        en: 'Scaffolding tool for projects with templates and code generation.',
-        ja: 'テンプレートとコード生成を使用したプロジェクトのスキャフォールディングツール。',
-        zh: '使用模板和代码生成的项目脚手架工具。'
+      'proj-code': {
+        es: 'Ver código en GitHub',
+        en: 'View code on GitHub',
+        ja: 'GitHubでコードを見る',
+        zh: '在GitHub上查看代码'
       }
     };
 
@@ -1174,21 +1190,22 @@
 
     var langBtn = document.querySelector('.lang-toggle');
     langBtn.addEventListener('click', function() {
+      // Congelo altura del bento para evitar salto al cambiar texto
+      var bento = document.querySelector('.bento');
+      var prevH = bento.style.height;
+      bento.style.height = bento.offsetHeight + 'px';
+
       var idx = langs.indexOf(currentLang);
       var next = langs[(idx + 1) % langs.length];
       applyLanguage(next);
+
+      requestAnimationFrame(function() {
+        bento.style.height = prevH || '';
+      });
     });
 
     // Inicializar idioma por defecto (inglés, sin scramble)
     applyLanguage('en', true);
-
-    // Fijo altura del bio tras la animación inicial para que el texto se ajuste sin estirar
-    window.addEventListener('styles-complete', function() {
-      var bio = document.querySelector('.bio');
-      if (bio && !bio.style.height) {
-        bio.style.height = bio.offsetHeight + 'px';
-      }
-    });
 
   })();
   </script>
