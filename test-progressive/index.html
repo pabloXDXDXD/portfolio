@@ -626,7 +626,7 @@
           </div>
 
           <div class="cell-main" data-view="inicio">
-            <h1><span class="name-row"><span class="im-part" data-i18n="im-part">Soy </span><span class="name-part">Pablo<span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
+            <h1><span class="name-row"><span class="im-part" data-i18n="im-part">Soy </span><span class="name-part"><span data-i18n="pablo-name">Pablo</span><span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
             <p class="bio" data-i18n="bio">
               Frontend que no falla, diseños que no duelen.
               React, TypeScript y mucho café de por medio.
@@ -1092,6 +1092,9 @@
         ja: '失敗しないフロントエンド、痛くないデザイン。React、TypeScript、そしてたくさんのコーヒー。',
         zh: '不会失败的前端，不会疼的设计。React、TypeScript 和大量的咖啡。'
       },
+      'pablo-name': {
+        es: 'Pablo', en: 'Pablo', ja: 'Pablo', zh: 'Pablo'
+      },
       'im-part': {
         es: 'Soy ', en: "I'm ", ja: '私は ', zh: '我是 '
       },
@@ -1158,11 +1161,28 @@
       var len = finalText.length;
       if (!len) { el.innerHTML = finalHTML; return; }
 
+      // Pre-dimensionar bio al tamaño del texto final para evitar saltos
+      var needsPresize = el.classList.contains('bio');
+      if (needsPresize) {
+        var clone = el.cloneNode(false);
+        clone.style.cssText = el.style.cssText;
+        clone.style.position = 'fixed';
+        clone.style.top = '-9999px';
+        clone.style.left = '-9999px';
+        clone.style.height = 'auto';
+        clone.style.width = el.offsetWidth + 'px';
+        clone.textContent = finalText;
+        document.body.appendChild(clone);
+        var h = clone.offsetHeight;
+        document.body.removeChild(clone);
+        if (h > 0 && h !== el.offsetHeight) { el.style.height = h + 'px'; }
+      }
+
       var state = { progress: 0 };
       anime({
         targets: state,
         progress: 1,
-        duration: duration || 500,
+        duration: duration || 800,
         easing: 'easeOutCubic',
         update: function() {
           var revealed = Math.floor(state.progress * len);
@@ -1178,24 +1198,34 @@
         },
         complete: function() {
           el.innerHTML = finalHTML;
+          if (needsPresize) { el.style.height = ''; }
         }
       });
     }
 
-    function applyLanguage(lang) {
+    function applyLanguage(lang, noScramble) {
       // Texto visible con efecto scramble (cascade)
       var textEls = [];
       document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        // Saltar el botón de idioma — se setea directo abajo
+        if (el.classList.contains('lang-toggle')) return;
         var key = el.dataset.i18n;
         if (i18n[key] && i18n[key][lang]) {
-          textEls.push({ el: el, html: i18n[key][lang] });
+          if (noScramble) {
+            el.innerHTML = i18n[key][lang];
+          } else {
+            textEls.push({ el: el, html: i18n[key][lang] });
+          }
         }
       });
-      textEls.forEach(function(item, i) {
-        setTimeout(function() {
-          scrambleText(item.el, item.html, 450);
-        }, i * 70);
-      });
+
+      if (!noScramble) {
+        textEls.forEach(function(item, i) {
+          setTimeout(function() {
+            scrambleText(item.el, item.html, 800);
+          }, i * 100);
+        });
+      }
 
       // aria-label (inmediato, no visible)
       document.querySelectorAll('[data-i18n-aria]').forEach(function(el) {
@@ -1216,8 +1246,8 @@
       applyLanguage(next);
     });
 
-    // Inicializar idioma por defecto (inglés)
-    applyLanguage('en');
+    // Inicializar idioma por defecto (inglés, sin scramble)
+    applyLanguage('en', true);
 
     // Fijo altura del bio tras la animación inicial para que el texto se ajuste sin estirar
     window.addEventListener('styles-complete', function() {
