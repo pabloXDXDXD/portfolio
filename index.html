@@ -138,23 +138,43 @@
       font-size: 0.8rem; line-height: 1.8;
     }
 
-    .cell-skills {
-      padding: 0.9rem 1.5rem;
-      display: flex; align-items: center; justify-content: center;
-      flex-wrap: wrap; gap: 0.3rem 1rem;
-      font-size: 0.82rem;
+    .cell-skills.carousel {
+      overflow: hidden;
+      padding: 0.9rem 0;
+      display: block;
     }
-    .skill-dot { opacity: 0.3; user-select: none; }
+    .carousel-track {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+    }
+    .carousel-track:hover { animation-play-state: paused; }
+    .carousel-item {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding: 0 1.25rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
 
     .cell-cta {
       padding: 0.9rem 1.5rem;
       display: flex; align-items: center; justify-content: center; gap: 1rem;
     }
     .btn {
-      display: inline-block; padding: 0.65rem 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1.5rem;
       font-family: inherit; font-size: 0.8rem; font-weight: 600;
       line-height: 1;
       border: none; cursor: pointer; letter-spacing: 0.5px;
+      text-align: center;
       transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
     .btn-outline {       background: transparent;
@@ -286,9 +306,24 @@
       color: rgba(255, 255, 255, 0.8);
       background: rgba(255, 255, 255, 0.04);
     }
+    .project-color {
+      display: inline-block;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: var(--c);
+      margin-right: 0.6rem;
+      flex-shrink: 0;
+    }
+    .project-block h3 {
+      gap: 0;
+    }
+    .project-benso .project-color { --c: #0056d0; }
+    body.t.light .project-benso .project-color { --c: #002c6a; }
+    .project-sigesat .project-color { --c: #ffffff; }
+    body.t.light .project-sigesat .project-color { --c: #09090b; }
     body.t.light .project-code-link {
-      color: rgba(0, 0, 0, 0.3);
-      border-color: rgba(0, 0, 0, 0.1);
+      color: rgba(0, 0, 0, 0.55);
     }
     body.t.light .project-code-link:hover {
       color: rgba(0, 0, 0, 0.75);
@@ -297,11 +332,14 @@
 
     .project-block .project-info { flex: 1; min-width: 0; }
     .project-block h3 {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       font-family: 'Archivo Black', Impact, sans-serif;
       font-size: 1.35rem;
       font-weight: 400;
       color: rgba(255, 255, 255, 0.92);
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.45rem;
       letter-spacing: -0.3px;
     }
     .project-block p {
@@ -309,12 +347,13 @@
       font-size: 0.72rem;
       line-height: 1.5;
       color: rgba(255, 255, 255, 0.45);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.55rem;
     }
     .project-tags {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      gap: 0.15rem 0;
     }
     .project-tags span {
       font-family: 'Inter', sans-serif;
@@ -382,12 +421,12 @@
     }
 
     body.t h1 {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'Playfair Display', Georgia, 'SimSun', 'Noto Serif CJK SC', 'Songti SC', serif;
       color: rgba(255, 255, 255, 0.92);
       letter-spacing: -1px;
     }
 
-    body.t p { color: rgba(255, 255, 255, 0.55); }
+    body.t p { color: rgba(255, 255, 255, 0.65); }
 
     /* ─── BENTO ─────────────────────────────────────── */
     body.t .bento {
@@ -412,7 +451,7 @@
       font-weight: 400;
       font-size: 0.65rem;
       letter-spacing: 2px;
-      color: rgba(255, 255, 255, 0.4);
+      color: rgba(255, 255, 255, 0.6);
     }
     body.t .nav-links a:hover { color: rgba(255, 255, 255, 0.92); }
 
@@ -425,12 +464,18 @@
       color: rgba(255, 255, 255, 0.8);
     }
 
-    .name-part,
     .im-part {
       display: inline-block;
       position: relative;
-      vertical-align: middle;
       opacity: 0;
+      z-index: 1;
+      margin-right: 0.35em;
+    }
+    .name-part {
+      display: inline-block;
+      position: relative;
+      opacity: 0;
+      z-index: 1;
     }
     .name-row {
       display: inline-block;
@@ -438,8 +483,13 @@
       white-space: nowrap;
       opacity: 1;
     }
+    .word-pair {
+      display: inline-block;
+      position: relative;
+      vertical-align: baseline;
+    }
 
-    .pablo-shadow {
+    .word-shadow {
       position: absolute;
       left: 0;
       top: 0;
@@ -448,19 +498,13 @@
       font-style: italic;
       opacity: 0;
       pointer-events: none;
-      z-index: -1;
+      z-index: 0;
       transition: opacity 0.6s ease 0.2s, transform 0.6s ease-out 0.2s;
     }
 
-    .name-row.show-shadow .pablo-shadow {
+    .name-row.show-shadow .word-shadow {
       opacity: 1;
       transform: translate(6px, 6px);
-    }
-    .im-part {
-      opacity: 0;
-      margin-right: 0.4em;
-      overflow: hidden;
-      white-space: nowrap;
     }
     .name-part { opacity: 0; }
 
@@ -477,27 +521,24 @@
 
     /* ─── BIO ────────────────────────────────────────── */
     body.t .bio {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
       font-weight: 300;
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.6);
+      min-height: 4.5rem;
     }
-
     /* ─── CODE ───────────────────────────────────────── */
     body.t .code-block pre {
       font-family: 'Inter', monospace;
       font-size: 0.75rem;
       line-height: 1.9;
-      color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.45);
     }
 
+    body.t .project-block p { color: rgba(255, 255, 255, 0.6); }
+    body.t .project-tags span { color: rgba(255, 255, 255, 0.5); }
+
     /* ─── SKILLS ─────────────────────────────────────── */
-    body.t .cell-skills span:not(.skill-dot) {
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.65);
-    }
-    body.t .skill-dot { color: rgba(255, 255, 255, 0.12); }
+    body.t .cell-skills .carousel-item { color: rgba(255, 255, 255, 0.65); }
 
     /* ─── BUTTONS ────────────────────────────────────── */
     body.t .btn {
@@ -524,7 +565,7 @@
       font-family: 'Inter', sans-serif;
       font-weight: 300;
       font-size: 0.65rem;
-      color: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.45);
     }
 
     body.t ::selection { background: rgba(255, 255, 255, 0.92); color: #040408; }
@@ -559,8 +600,7 @@
     body.t.light .nav-links a { color: rgba(0, 0, 0, 0.6); }
     body.t.light .nav-links a:hover { color: rgba(0, 0, 0, 0.85); }
     body.t.light .tagline { color: rgba(0, 0, 0, 0.82); }
-    body.t.light .cell-skills span:not(.skill-dot) { color: rgba(0, 0, 0, 0.78); }
-    body.t.light .skill-dot { color: rgba(0, 0, 0, 0.3); }
+    body.t.light .cell-skills .carousel-item { color: rgba(0, 0, 0, 0.78); }
     body.t.light .btn-primary {
       background: rgba(0, 0, 0, 0.9);
       color: #f5f0eb;
@@ -586,8 +626,8 @@
     body.t.light .project-tags span { color: rgba(0, 0, 0, 0.55); }
     body.t.light .project-tags .tag-dot { color: rgba(0, 0, 0, 0.2); }
     body.t.light .code-block pre { color: rgba(0, 0, 0, 0.6); }
-    body.t.light .pablo-shadow {
-      -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.2);
+    body.t.light .word-shadow {
+      -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.35);
     }
     body.t.light .side-tabs {
       border-color: rgba(0, 0, 0, 0.25);
@@ -636,6 +676,11 @@
     body.fallback .im-part { opacity: 1; }
     body.fallback .name-part { opacity: 1; }
 
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
     /* ─── MOBILE ──────────────────────────────────────────── */
     @media (max-width: 640px) {
       .cell-code { display: none; }
@@ -661,8 +706,8 @@
         <div class="cell-header span-2">
           <span class="logo"></span>
           <div class="nav-links">
-            <a href="#" data-i18n="nav-github">GitHub</a>
-            <a href="#" data-i18n="nav-email">Email</a>
+            <a href="https://github.com/pabloXDXDXD" target="_blank" rel="noopener" data-i18n="nav-github">GitHub</a>
+            <a href="https://linkedin.com/in/pabloXDXDXD" target="_blank" rel="noopener" data-i18n="nav-linkedin">LinkedIn</a>
           </div>
         </div>
 
@@ -674,7 +719,7 @@
           </div>
 
           <div class="cell-main" data-view="inicio">
-            <h1><span class="name-row"><span class="im-part" data-i18n="im-part">Soy </span><span class="name-part"><span data-i18n="pablo-name">Pablo</span><span class="pablo-shadow" aria-hidden="true">Pablo</span></span></span></h1>
+            <h1><span class="name-row"><span class="word-pair"><span class="im-part" data-i18n="im-part">Soy</span><span class="word-shadow" data-shadow-for="im-part" aria-hidden="true">Soy</span></span><span class="word-pair"><span class="name-part" data-i18n="pablo-name">Pablo</span><span class="word-shadow" data-shadow-for="pablo-name" aria-hidden="true">Pablo</span></span></span></h1>
             <p class="bio" data-i18n="bio">
               Frontend que no falla, diseños que no duelen.
               React, TypeScript y mucho café de por medio.
@@ -686,27 +731,42 @@
             </div>
           </div>
 
-          <div class="cell-skills span-2" data-view="inicio">
-            <span>React</span>
-            <span class="skill-dot">·</span>
-            <span>TypeScript</span>
-            <span class="skill-dot">·</span>
-            <span>Node.js</span>
-            <span class="skill-dot">·</span>
-            <span>Python</span>
-            <span class="skill-dot">·</span>
-            <span>Docker</span>
+          <div class="cell-skills span-2 carousel" data-view="inicio">
+            <div class="carousel-track">
+              <span class="carousel-item">TypeScript</span>
+              <span class="carousel-item">React</span>
+              <span class="carousel-item">Next.js</span>
+              <span class="carousel-item">JavaScript</span>
+              <span class="carousel-item">Tailwind CSS</span>
+              <span class="carousel-item">HTML/CSS</span>
+              <span class="carousel-item">Python</span>
+              <span class="carousel-item">Node.js</span>
+              <span class="carousel-item">PostgreSQL</span>
+              <span class="carousel-item">Git</span>
+
+              <!-- duplicado para loop infinito -->
+              <span class="carousel-item">TypeScript</span>
+              <span class="carousel-item">React</span>
+              <span class="carousel-item">Next.js</span>
+              <span class="carousel-item">JavaScript</span>
+              <span class="carousel-item">Tailwind CSS</span>
+              <span class="carousel-item">HTML/CSS</span>
+              <span class="carousel-item">Python</span>
+              <span class="carousel-item">Node.js</span>
+              <span class="carousel-item">PostgreSQL</span>
+              <span class="carousel-item">Git</span>
+            </div>
           </div>
 
           <div class="cell-cta span-2" data-view="inicio">
-            <button class="btn btn-primary" data-i18n="cta-contact">Contactarme</button>
+            <a href="mailto:pablo41336888@gmail.com" class="btn btn-primary" data-i18n="cta-contact">Contactarme</a>
           </div>
 
           <!-- ===== PROYECTOS ===== -->
-          <div class="project-block span-2" data-view="proyectos" style="display:none">
+          <div class="project-block span-2 project-benso" data-view="proyectos" style="display:none">
             <span class="project-number">01</span>
             <div class="project-info">
-              <h3 data-i18n="proj-1-title">Benso</h3>
+              <h3><span class="project-color"></span><span data-i18n="proj-1-title">Benso</span></h3>
               <p data-i18n="proj-1-desc">Consultoría y Soluciones Digitales — sitio web corporativo con servicios, galería y contacto.</p>
               <div class="project-tags">
                 <span>HTML</span>
@@ -719,10 +779,10 @@
             <a class="project-code-link" href="https://github.com/pabloXDXDXD/bensofcg" target="_blank" rel="noopener" data-i18n="proj-code">Ver código en GitHub</a>
           </div>
 
-          <div class="project-block span-2" data-view="proyectos" style="display:none">
+          <div class="project-block span-2 project-sigesat" data-view="proyectos" style="display:none">
             <span class="project-number">02</span>
             <div class="project-info">
-              <h3 data-i18n="proj-2-title">SIGESAT</h3>
+              <h3><span class="project-color"></span><span data-i18n="proj-2-title">SIGESAT</span></h3>
               <p data-i18n="proj-2-desc">Sistema de Gestión de Satisfacción — encuestas de clientes con reportes PDF/Excel.</p>
               <div class="project-tags">
                 <span>Python</span>
@@ -940,7 +1000,7 @@
     // Fallback: si anime.js no carga en 3s, mostrar contenido igual
     var fbTimer = setTimeout(function() {
       document.body.classList.add('fallback');
-      applyLanguage('en');
+      applyLanguage(navLang);
       document.querySelectorAll('.bento > *, .name-row, .bio, .im-part, .name-part').forEach(function(el) {
         el.style.opacity = '1';
       });
@@ -1088,9 +1148,8 @@
     });
 
     // ─── IDIOMA ──────────────────────────────────────────
-    var langs = ['en', 'es', 'ja', 'zh'];
-    var langLabels = { en: 'EN', es: 'ES', ja: '日', zh: '中' };
-    var currentLang = 'en';
+    var langLabels = { es: 'ES', en: 'EN', ja: '日', zh: '中' };
+    var currentLang = 'es';
 
     var i18n = {
       'tab-proyectos': {
@@ -1105,8 +1164,8 @@
       'nav-github': {
         es: 'GitHub', en: 'GitHub', ja: 'GitHub', zh: 'GitHub'
       },
-      'nav-email': {
-        es: 'Email', en: 'Email', ja: 'メール', zh: '邮件'
+      'nav-linkedin': {
+        es: 'LinkedIn', en: 'LinkedIn', ja: 'LinkedIn', zh: 'LinkedIn'
       },
       'tagline': {
         es: 'Frontend Developer &amp; Creative Technologist',
@@ -1124,7 +1183,7 @@
         es: 'Pablo', en: 'Pablo', ja: 'Pablo', zh: 'Pablo'
       },
       'im-part': {
-        es: 'Soy ', en: "I'm ", ja: '私は ', zh: '我是 '
+        es: 'Soy', en: "I'm", ja: '私は', zh: '我是'
       },
       'cta-contact': {
         es: 'Contactarme', en: 'Contact me', ja: '連絡する', zh: '联系我'
@@ -1176,6 +1235,13 @@
           el.innerHTML = i18n[key][lang];
         }
       });
+      // Sombras de texto: mantener sincronizadas
+      document.querySelectorAll('.word-shadow').forEach(function(el) {
+        var key = el.dataset.shadowFor;
+        if (i18n[key] && i18n[key][lang]) {
+          el.textContent = i18n[key][lang];
+        }
+      });
       // aria-label con data-i18n-aria
       document.querySelectorAll('[data-i18n-aria]').forEach(function(el) {
         var key = el.dataset.i18nAria;
@@ -1193,19 +1259,36 @@
       // Congelo altura del bento para evitar salto al cambiar texto
       var bento = document.querySelector('.bento');
       var prevH = bento.style.height;
+      var prevOverflow = bento.style.overflow;
       bento.style.height = bento.offsetHeight + 'px';
+      if (window.innerWidth <= 640) {
+        bento.style.overflow = 'hidden';
+      }
 
       var idx = langs.indexOf(currentLang);
       var next = langs[(idx + 1) % langs.length];
       applyLanguage(next);
 
       requestAnimationFrame(function() {
-        bento.style.height = prevH || '';
+        if (window.innerWidth > 640) {
+          bento.style.height = prevH || '';
+        }
+        // Mobile: el height queda congelado para evitar salto visual
       });
     });
 
-    // Inicializar idioma por defecto (inglés, sin scramble)
-    applyLanguage('en', true);
+    // Idioma: orden del ciclo según el navegador
+    var supported = ['en', 'es', 'ja', 'zh'];
+    var navLang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2);
+    if (supported.indexOf(navLang) === -1) navLang = 'en';
+    var langs;
+    if (navLang === 'en') langs = ['en', 'es', 'ja', 'zh'];
+    else if (navLang === 'es') langs = ['es', 'en', 'ja', 'zh'];
+    else if (navLang === 'ja') langs = ['ja', 'en', 'es', 'zh'];
+    else if (navLang === 'zh') langs = ['zh', 'en', 'es', 'ja'];
+    else langs = ['en', 'es', 'ja', 'zh'];
+    document.documentElement.lang = navLang;
+    applyLanguage(navLang, true);
 
   })();
   </script>
