@@ -132,10 +132,54 @@
     .cell-code {
       padding: 2rem 1.5rem;
       display: flex; align-items: center; justify-content: center;
+      position: relative;
     }
-    .code-block pre {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 0.8rem; line-height: 1.8;
+    .mini-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: default;
+    }
+    .anim-toggles {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 999;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(4px);
+      opacity: 0.4;
+      transition: opacity 0.3s;
+    }
+    .anim-toggles:hover { opacity: 1; }
+    .anim-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.3);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .anim-btn.active {
+      background: rgba(255, 255, 255, 0.8);
+      transform: scale(1.5);
+    }
+    body.t.light .anim-toggles {
+      background: rgba(0,0,0,0.06);
+    }
+    body.t.light .anim-btn {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    body.t.light .anim-btn.active {
+      background: rgba(0, 0, 0, 0.7);
+      transform: scale(1.5);
     }
 
     .cell-skills.carousel {
@@ -180,6 +224,15 @@
     .btn-outline {       background: transparent;
       border: none; }
     .btn-primary { width: 140px; white-space: nowrap; }
+    .arrow-ne {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 0.35em;
+      transition: transform 0.2s ease;
+    }
+    .btn-primary:hover .arrow-ne {
+      transform: translate(3px, -3px);
+    }
     .cell-footer {
       padding: 0;
       display: flex;
@@ -526,13 +579,7 @@
       color: rgba(255, 255, 255, 0.6);
       min-height: 4.5rem;
     }
-    /* ─── CODE ───────────────────────────────────────── */
-    body.t .code-block pre {
-      font-family: 'Inter', monospace;
-      font-size: 0.75rem;
-      line-height: 1.9;
-      color: rgba(255, 255, 255, 0.45);
-    }
+
 
     body.t .project-block p { color: rgba(255, 255, 255, 0.6); }
     body.t .project-tags span { color: rgba(255, 255, 255, 0.5); }
@@ -618,14 +665,12 @@
     body.t.light .cell-footer p,
     body.t.light .project-block p { color: rgba(0, 0, 0, 0.65); }
     body.t.light .project-block {
-      background: rgba(0, 0, 0, 0.03);
       border-color: rgba(0, 0, 0, 0.2);
     }
     body.t.light .project-block h3 { color: rgba(0, 0, 0, 0.88); }
     body.t.light .project-number { color: rgba(0, 0, 0, 0.08); }
     body.t.light .project-tags span { color: rgba(0, 0, 0, 0.55); }
     body.t.light .project-tags .tag-dot { color: rgba(0, 0, 0, 0.2); }
-    body.t.light .code-block pre { color: rgba(0, 0, 0, 0.6); }
     body.t.light .word-shadow {
       -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.35);
     }
@@ -644,19 +689,34 @@
     body.t.light .cell-footer p {
       border-right-color: rgba(0, 0, 0, 0.22);
     }
-    body.t.light .theme-toggle,
-    body.t.light .lang-toggle {
+    body.t.light .theme-toggle {
       background: rgba(0, 0, 0, 0.22);
       color: rgba(0, 0, 0, 0.7);
     }
-    body.t.light .theme-toggle:hover,
-    body.t.light .lang-toggle:hover {
+    body.t.light .theme-toggle:hover {
       color: rgba(0, 0, 0, 0.95);
       background: rgba(0, 0, 0, 0.4);
+    }
+    body.t.light .lang-toggle {
+      color: rgba(0, 0, 0, 0.25);
+    }
+    body.t.light .lang-toggle:hover {
+      color: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.04);
     }
 
     body.t.light #theme-reveal {
       background: #f5f0eb;
+    }
+
+    /* ─── GRID PERSISTENTE: canvas dibuja celdas fuera del contenido ── */
+    #grid-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
     }
 
     /* ─── FALLBACK (si anime.js no carga) ───────────── */
@@ -727,8 +787,7 @@
           </div>
 
           <div class="cell-code" data-view="inicio">
-            <div class="code-block">
-            </div>
+            <canvas class="mini-canvas"></canvas>
           </div>
 
           <div class="cell-skills span-2 carousel" data-view="inicio">
@@ -759,7 +818,7 @@
           </div>
 
           <div class="cell-cta span-2" data-view="inicio">
-            <a href="mailto:pablo41336888@gmail.com" class="btn btn-primary" data-i18n="cta-contact">Contactarme</a>
+            <a href="mailto:pablo41336888@gmail.com" class="btn btn-primary" data-i18n="cta-contact">Contactarme <span class="arrow-ne"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3"/><path d="M5 3h6v6"/></svg></span></a>
           </div>
 
           <!-- ===== PROYECTOS ===== -->
@@ -834,6 +893,7 @@
     const revealEl = document.getElementById('theme-reveal');
 
     function run() {
+      window.dispatchEvent(new CustomEvent('animation-started'));
 
       // "I'm" aparece
       anime({
@@ -879,7 +939,358 @@
               delay: start,
             });
 
-            // Código (typewriter cíclico)
+            // Mini animaciones: donut ASCII, cubo PS1, gotas de lluvia
+            var miniAnim = (function() {
+              var canvas = document.querySelector('.mini-canvas');
+              var ctx = canvas.getContext('2d');
+              var mode = 'donut';
+              var rafId = null;
+              var resizeTimer = null;
+
+              function resize() {
+                var rect = canvas.parentElement;
+                var w = rect.clientWidth;
+                var h = rect.clientHeight;
+                if (w < 10 || h < 10) return;
+                var dpr = window.devicePixelRatio || 1;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              }
+
+              function isLight() {
+                return document.body.classList.contains('light');
+              }
+
+              function render(t) {
+                var w = canvas.width / (window.devicePixelRatio || 1);
+                var h = canvas.height / (window.devicePixelRatio || 1);
+                var light = isLight();
+                ctx.clearRect(0, 0, w, h);
+
+                if (mode === 'donut') drawDonut(t, w, h, light, ctx);
+                else if (mode === 'cube') drawCube(t, w, h, light);
+                else if (mode === 'rain') drawRain(t, w, h, light, ctx);
+                else if (mode === 'horizon') drawHorizon(t, w, h, light, ctx);
+              }
+
+              // ── Donut ASCII (basado en el algoritmo clásico de Andy Sloane) ──
+              function drawDonut(t, w, h, light, context) {
+                var fontW = 5, fontH = 8;
+                var cols = Math.floor(w / fontW);
+                var rows = Math.floor(h / fontH);
+                if (cols < 10 || rows < 5) return;
+
+                var R1 = 1, R2 = 2, K2 = 5;
+                var K1x = cols * K2 * 3 / (8 * (R1 + R2));
+                var K1y = rows * K2 * 3 / (8 * (R1 + R2));
+
+                var A = t * 0.001;
+                var B = t * 0.0013;
+
+                var output = [];
+                var zbuffer = [];
+                for (var i = 0; i < cols * rows; i++) {
+                  output[i] = ' ';
+                  zbuffer[i] = 0;
+                }
+
+                var chars = '.,-~:;=!*#$@';
+                var sinA = Math.sin(A), cosA = Math.cos(A);
+                var sinB = Math.sin(B), cosB = Math.cos(B);
+
+                for (var theta = 0; theta < 6.28; theta += 0.07) {
+                  var sinTh = Math.sin(theta), cosTh = Math.cos(theta);
+                  for (var phi = 0; phi < 6.28; phi += 0.02) {
+                    var sinPh = Math.sin(phi), cosPh = Math.cos(phi);
+
+                    var circX = R2 + R1 * cosTh;
+                    var circY = R1 * sinTh;
+
+                    var x = circX * (cosB * cosPh + sinA * sinB * sinPh) - circY * cosA * sinB;
+                    var y = circX * (sinB * cosPh - sinA * cosB * sinPh) + circY * cosA * cosB;
+                    var z = K2 + cosA * circX * sinPh + circY * sinA;
+
+                    var ooz = 1 / z;
+                    var xp = Math.floor(cols / 2 + K1x * ooz * x);
+                    var yp = Math.floor(rows / 2 - K1y * ooz * y);
+                    var idx = xp + yp * cols;
+
+                    var L = cosPh * cosTh * sinB - cosA * cosTh * sinPh - sinA * sinTh + cosB * (cosA * sinTh - cosTh * sinA * sinPh);
+                    if (L > 0 && xp >= 0 && xp < cols && yp >= 0 && yp < rows) {
+                      if (ooz > zbuffer[idx]) {
+                        zbuffer[idx] = ooz;
+                        var ci = Math.floor(L * 8);
+                        if (ci < 0) ci = 0;
+                        if (ci >= chars.length) ci = chars.length - 1;
+                        output[idx] = chars[ci];
+                      }
+                    }
+                  }
+                }
+
+                // Renderizar al canvas
+                var offX = Math.floor((w - cols * fontW) / 2);
+                var offY = Math.floor((h - rows * fontH) / 2);
+                context.font = fontH + 'px "Courier New", monospace';
+                context.textBaseline = 'top';
+                var color = light ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.7)';
+                context.fillStyle = color;
+
+                for (var r = 0; r < rows; r++) {
+                  for (var c = 0; c < cols; c++) {
+                    var ch = output[r * cols + c];
+                    if (ch !== ' ') {
+                      context.fillText(ch, offX + c * fontW, offY + r * fontH);
+                    }
+                  }
+                }
+              }
+
+              // ── Cubo 3D estilo PS1 ──
+              function drawCube(t, w, h, light) {
+                // Render a 1/3 de resolución + escalado
+                var scale = 1 / 3;
+                var rw = Math.ceil(w * scale);
+                var rh = Math.ceil(h * scale);
+                var offCtx = drawCube.getCachedCtx
+                  ? drawCube.getCachedCtx()
+                  : null;
+                if (!offCtx || offCtx.canvas.width !== rw || offCtx.canvas.height !== rh) {
+                  var offCanvas = document.createElement('canvas');
+                  offCanvas.width = rw;
+                  offCanvas.height = rh;
+                  offCtx = offCanvas.getContext('2d');
+                  drawCube.getCachedCtx = function() { return offCtx; };
+                }
+                offCtx.clearRect(0, 0, rw, rh);
+
+                var cxOff = rw / 2, cyOff = rh / 2;
+                var size = Math.min(rw, rh) * 0.55;
+
+                var verts3d = [
+                  [-1,-1,-1], [ 1,-1,-1], [ 1,-1, 1], [-1,-1, 1],
+                  [-1, 1,-1], [ 1, 1,-1], [ 1, 1, 1], [-1, 1, 1]
+                ];
+
+                var rx = t * 0.00035;
+                var ry = t * 0.00055;
+                var cosX = Math.cos(rx), sinX = Math.sin(rx);
+                var cosY = Math.cos(ry), sinY = Math.sin(ry);
+
+                var proj = verts3d.map(function(v) {
+                  var x = v[0], y = v[1], z = v[2];
+                  var y1 = y * cosX - z * sinX;
+                  var z1 = y * sinX + z * cosX;
+                  var x2 = x * cosY + z1 * sinY;
+                  var z2 = -x * sinY + z1 * cosY;
+                  var d = 3.5;
+                  var s = d / (d + z2);
+                  // Snap PS1
+                  return {
+                    x: Math.round(cxOff + x2 * size * s),
+                    y: Math.round(cyOff + y1 * size * s)
+                  };
+                });
+
+                // Aristas wireframe finas
+                var edges = [
+                  [0,1],[1,2],[2,3],[3,0],
+                  [4,5],[5,6],[6,7],[7,4],
+                  [0,4],[1,5],[2,6],[3,7]
+                ];
+                var alpha = light ? 0.3 : 0.35;
+                offCtx.strokeStyle = light
+                  ? 'rgba(0,0,0,' + alpha + ')'
+                  : 'rgba(255,255,255,' + alpha + ')';
+                offCtx.lineWidth = 0.3;
+
+                edges.forEach(function(e) {
+                  offCtx.beginPath();
+                  offCtx.moveTo(proj[e[0]].x, proj[e[0]].y);
+                  offCtx.lineTo(proj[e[1]].x, proj[e[1]].y);
+                  offCtx.stroke();
+                });
+
+                // Escalar al canvas final (efecto píxel grueso)
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(offCtx.canvas, 0, 0, w, h);
+              }
+
+              // ── Gotas de lluvia ──
+              function drawRain(t, w, h, light, context) {
+                var fontW = 5, fontH = 8;
+                var cols = Math.floor(w / fontW);
+                var rows = Math.floor(h / fontH);
+                if (cols < 10 || rows < 5) return;
+
+                if (!drawRain.ripples) {
+                  drawRain.ripples = [];
+                  drawRain.lastDrop = 0;
+                }
+                var ripples = drawRain.ripples;
+                var now = t;
+
+                // Generar gotas nuevas (~2/s)
+                if (now - drawRain.lastDrop > 500) {
+                  ripples.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    born: now,
+                    speed: 8 + Math.random() * 6,
+                    maxR: 0.3 + Math.random() * 0.25
+                  });
+                  drawRain.lastDrop = now;
+                }
+
+                // Buffer de intensidad
+                var buf = [];
+                for (var i = 0; i < cols * rows; i++) buf[i] = 0;
+
+                // Limpiar ondas viejas y acumular intensidades
+                for (var i = ripples.length - 1; i >= 0; i--) {
+                  var r = ripples[i];
+                  var age = (now - r.born) / 1000;
+                  var radius = age * r.speed;
+                  var maxPx = r.maxR * Math.min(cols, rows);
+                  if (radius > maxPx + 2 || age > 3) {
+                    ripples.splice(i, 1);
+                    continue;
+                  }
+                  var cx = r.x * cols;
+                  var cy = r.y * rows;
+                  var fade = Math.max(0, 1 - age / 3);
+                  var rStart = Math.max(0, Math.floor(radius - 2));
+                  var rEnd = Math.ceil(radius + 2);
+                  var y0 = Math.max(0, Math.floor(cy - rEnd));
+                  var y1 = Math.min(rows - 1, Math.ceil(cy + rEnd));
+                  var x0 = Math.max(0, Math.floor(cx - rEnd));
+                  var x1 = Math.min(cols - 1, Math.ceil(cx + rEnd));
+
+                  for (var row = y0; row <= y1; row++) {
+                    for (var col = x0; col <= x1; col++) {
+                      var dx = col - cx;
+                      var dy = row - cy;
+                      var dist = Math.sqrt(dx * dx + dy * dy);
+                      var ringDist = Math.abs(dist - radius);
+                      if (ringDist < 1.5) {
+                        var val = (1 - ringDist / 1.5) * fade;
+                        if (val > buf[row * cols + col]) {
+                          buf[row * cols + col] = val;
+                        }
+                      }
+                    }
+                  }
+                }
+
+                // Renderizar buffer
+                var offX = Math.floor((w - cols * fontW) / 2);
+                var offY = Math.floor((h - rows * fontH) / 2);
+                var chars = ' .:-=+*#%@';
+                context.font = fontH + 'px "Courier New", monospace';
+                context.textBaseline = 'top';
+                var baseAlpha = light ? 0.35 : 0.45;
+                context.fillStyle = light ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)';
+
+                for (var row = 0; row < rows; row++) {
+                  for (var col = 0; col < cols; col++) {
+                    var val = buf[row * cols + col];
+                    if (val > 0.02) {
+                      var ci = Math.floor(val * (chars.length - 1));
+                      if (ci >= chars.length) ci = chars.length - 1;
+                      var ch = chars[ci];
+                      context.globalAlpha = baseAlpha * val;
+                      context.fillText(ch, offX + col * fontW, offY + row * fontH);
+                    }
+                  }
+                }
+                context.globalAlpha = 1;
+              }
+
+              // ── Horizonte ASCII (perspectiva de caracteres hacia el infinito) ──
+              function drawHorizon(t, w, h, light, context) {
+                var fontW = 5, fontH = 8;
+                var cols = Math.floor(w / fontW);
+                var rows = Math.floor(h / fontH);
+                if (cols < 16 || rows < 8) return;
+
+                var vpY = rows * 0.35;
+                var vpX = cols / 2;
+                var scroll = t * 0.0005;
+
+                var chars = ' .:-=+*#%@';
+                var offX = Math.floor((w - cols * fontW) / 2);
+                var offY = Math.floor((h - rows * fontH) / 2);
+                context.font = fontH + 'px "Courier New", monospace';
+                context.textBaseline = 'top';
+
+                for (var r = rows - 1; r > vpY; r--) {
+                  var dy = (r - vpY) / (rows - vpY); // 0 arriba, 1 abajo
+                  var spread = 0.6 + dy * 6;
+                  var halfSpan = Math.floor(cols * spread / 2);
+                  var left = Math.max(0, Math.floor(vpX - halfSpan));
+                  var right = Math.min(cols, Math.ceil(vpX + halfSpan));
+                  var alpha = 0.1 + dy * 0.65;
+                  context.globalAlpha = alpha;
+                  context.fillStyle = light ? '#000' : '#fff';
+
+                  var step = Math.max(1, Math.floor(1 + dy * 1.0));
+                  var timeOff = Math.floor(scroll * dy * 15 * (r - vpY));
+
+                  for (var c = left; c < right; c += step) {
+                    var idx = (c * 7 + r * 13 + timeOff) % chars.length;
+                    context.fillText(chars[idx], offX + c * fontW, offY + r * fontH);
+                  }
+                }
+                context.globalAlpha = 1;
+              }
+
+              // ── Loop ──
+              function loop(time) {
+                render(time);
+                rafId = requestAnimationFrame(loop);
+              }
+
+              function start() {
+                if (rafId) cancelAnimationFrame(rafId);
+                resize();
+                rafId = requestAnimationFrame(loop);
+              }
+
+              function stop() {
+                if (rafId) {
+                  cancelAnimationFrame(rafId);
+                  rafId = null;
+                }
+              }
+
+              // ── Init ──
+              // Botones de modo
+              document.querySelectorAll('.anim-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                  document.querySelectorAll('.anim-btn').forEach(function(b) {
+                    b.classList.remove('active');
+                  });
+                  this.classList.add('active');
+                  mode = this.dataset.mode;
+                });
+              });
+
+              // Resize con debounce
+              window.addEventListener('resize', function() {
+                if (resizeTimer) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(resize, 150);
+              });
+
+              // Cambio de tema: recolorea automático via rAF loop
+              // (no necesita reiniciar, el loop ya llama render)
+
+              return { start: start, stop: stop };
+            })();
+
+            // Mini anim: entrada con retardo
             anime({
               targets: '.cell-code',
               opacity: [0, 1],
@@ -887,56 +1298,8 @@
               duration: 700,
               easing: 'easeOutElastic(1, 0.6)',
               delay: start + 80,
-              begin: function() {
-                var snippets = [
-                  ['> const dev = {', '  craft: "code",', '  vibe: "imparable"', '}'],
-                  ['> npm install', '  react next-typescript', '  @tailwind/postcss', '  + dependencias...', '✓ listo'],
-                  ['> git commit -m "feat:', '    agregar animaciones', '    con anime.js"', '', ' 3 files changed'],
-                  ['> function Component(', '  { title, onClick }', ') {', '  return <div>{title}</div>', '}'],
-                  ['> npx run dev', '', '  ▲ localhost:3000', '  ✓ ready in 2.3s', '  ✓ stable']
-                ];
-
-                var snippetIdx = 0;
-                var container = document.querySelector('.code-block');
-                var timer;
-
-                function typeSnippet(lines) {
-                  container.innerHTML = '';
-                  var allSpans = [];
-
-                  lines.forEach(function(line) {
-                    var pre = document.createElement('pre');
-                    line.split('').forEach(function(ch) {
-                      var span = document.createElement('span');
-                      span.textContent = ch;
-                      span.style.opacity = '0';
-                      pre.appendChild(span);
-                      allSpans.push(span);
-                    });
-                    container.appendChild(pre);
-                  });
-
-                  var idx = 0;
-                  function reveal() {
-                    if (idx >= allSpans.length) {
-                      timer = setTimeout(nextSnippet, 2500);
-                      return;
-                    }
-                    allSpans[idx].style.opacity = '1';
-                    idx++;
-                    setTimeout(reveal, 22);
-                  }
-                  reveal();
-                }
-
-                function nextSnippet() {
-                  snippetIdx = (snippetIdx + 1) % snippets.length;
-                  typeSnippet(snippets[snippetIdx]);
-                }
-
-                typeSnippet(snippets[0]);
-              }
             });
+            miniAnim.start();
 
             // Tagline
             anime({
@@ -1186,7 +1549,10 @@
         es: 'Soy', en: "I'm", ja: '私は', zh: '我是'
       },
       'cta-contact': {
-        es: 'Contactarme', en: 'Contact me', ja: '連絡する', zh: '联系我'
+        es: 'Contactarme <span class="arrow-ne"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3"/><path d="M5 3h6v6"/></svg></span>',
+        en: 'Contact me <span class="arrow-ne"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3"/><path d="M5 3h6v6"/></svg></span>',
+        ja: '連絡する <span class="arrow-ne"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3"/><path d="M5 3h6v6"/></svg></span>',
+        zh: '联系我 <span class="arrow-ne"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L11 3"/><path d="M5 3h6v6"/></svg></span>'
       },
       'footer': {
         es: '&copy; 2026 &mdash; hecho con dedicación y mucho, mucho esfuerzo',
@@ -1291,7 +1657,249 @@
     applyLanguage(navLang, true);
 
   })();
+
+  // ─── GRID PERSISTENTE con margen parejo ──────────────────
+  (function() {
+    var GRID = 32;
+    var MARGIN = 15;
+    var offsetX = 0;
+    var offsetY = 0;
+    var ready = false;
+    var lastX = null;
+    var lastY = null;
+    var canvas = document.createElement('canvas');
+    canvas.id = 'grid-canvas';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext('2d');
+
+    var drawn = new Map();        // key → timestamp de cuando se dibujó
+    var animId = null;            // requestAnimationFrame id
+
+    window.addEventListener('animation-started', function() {
+      ready = true;
+    });
+
+    function getBaseAlpha() {
+      return document.body.classList.contains('light') ? 0.08 : 0.04;
+    }
+    function getFillStyle() {
+      return document.body.classList.contains('light') ? 'rgba(0,0,0,' : 'rgba(255,255,255,';
+    }
+
+    /* Devuelve un multiplicador de opacidad según la edad de la celda.
+       Joven (< 60ms) → brillante (rastro)
+       Media (< 160ms) → semibrillante
+       Vieja (>= 160ms) → opacidad normal (sin rastro)
+       En dark mode se usa multiplicador más alto porque el alpha base
+       es menor (0.04 vs 0.08 en light) y el fondo es casi negro. */
+    function getTrailMult(age) {
+      var isLight = document.body.classList.contains('light');
+      if (age < 60) return isLight ? 4.0 : 8.0;
+      if (age < 160) return isLight ? 2.5 : 4.0;
+      return 1.0;
+    }
+
+    function getRect() {
+      var el = document.querySelector('.main-wrap');
+      return el ? el.getBoundingClientRect() : null;
+    }
+
+    /* Calcula el offset para alinear el grid a los bordes del main-wrap.
+       Así las líneas del grid pasan por los bordes izquierdo y superior,
+       y el margen visible es consistente en los 4 lados. */
+    function syncOffset(r) {
+      offsetX = r.left % GRID;
+      offsetY = r.top % GRID;
+    }
+
+    /* Margen exacto por posición del mouse: el mouse debe estar a más
+       de MARGIN px del contenido para activar el dibujo. */
+    function mouseInMargin(e, r) {
+      return e.clientX > r.left - MARGIN && e.clientX < r.right + MARGIN &&
+             e.clientY > r.top - MARGIN && e.clientY < r.bottom + MARGIN;
+    }
+
+    /* Verifica que la celda no invada la zona de MARGIN alrededor del contenido.
+       Cada check direccional solo aplica si la celda está efectivamente
+       en esa dirección (adyacente al contenido en el eje perpendicular),
+       para no excluir celdas en esquinas que están lejos del contenido. */
+    function cellEdgeInMargin(col, row, r) {
+      var cl = col * GRID + offsetX, ct = row * GRID + offsetY;
+      var cr = cl + GRID, cb = ct + GRID;
+      var overlapX = cl < r.right && cr > r.left;
+      var overlapY = ct < r.bottom && cb > r.top;
+
+      // Solapamiento directo con contenido
+      if (overlapX && overlapY) return true;
+
+      // Izquierda: solo si verticalmente está adyacente al contenido
+      if (cr <= r.left && overlapY && r.left - cr < MARGIN) return true;
+      // Derecha: solo si verticalmente está adyacente
+      if (cl >= r.right && overlapY && cl - r.right < MARGIN) return true;
+      // Arriba: solo si horizontalmente está adyacente
+      if (cb <= r.top && overlapX && r.top - cb < MARGIN) return true;
+      // Abajo: solo si horizontalmente está adyacente
+      if (ct >= r.bottom && overlapX && ct - r.bottom < MARGIN) return true;
+
+      return false;
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drawn.clear();
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      if (ready) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    window.addEventListener('resize', resize);
+
+    /* Pinta TODAS las celdas. Las jóvenes (con rastro) se pintan con
+       globalAlpha más alto. Devuelve true si hay celdas en rastro. */
+    function redraw() {
+      var r = getRect();
+      if (!r) return false;
+      syncOffset(r);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (drawn.size === 0) return false;
+
+      var now = performance.now();
+      var baseAlpha = getBaseAlpha();
+      var hasTrail = false;
+
+      ctx.fillStyle = getFillStyle() + '1)';
+
+      drawn.forEach(function(ts, key) {
+        var age = now - ts;
+        var mult = getTrailMult(age);
+        if (mult > 1.0) hasTrail = true;
+
+        var parts = key.split(',');
+        var col = parseInt(parts[0], 10);
+        var row = parseInt(parts[1], 10);
+
+        ctx.globalAlpha = baseAlpha * mult;
+        ctx.fillRect(col * GRID + offsetX, row * GRID + offsetY, GRID, GRID);
+      });
+
+      ctx.globalAlpha = 1.0;
+      return hasTrail;
+    }
+
+    /* Loop de animación: redibuja mientras haya celdas en rastro.
+       Se detiene solo cuando todas han envejecido. */
+    function animLoop() {
+      if (redraw()) {
+        animId = requestAnimationFrame(animLoop);
+      } else {
+        animId = null;
+      }
+    }
+
+    // Recolorear al cambiar tema (arranca el loop si hay celdas)
+    document.querySelectorAll('.theme-toggle').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (ready) {
+          if (animId) return; // el loop ya lo recoge
+          animId = requestAnimationFrame(animLoop);
+        }
+      });
+    });
+
+    /* Agrega una celda al set dibujado con su timestamp.
+       Actualiza el timestamp si ya existe (se refresca el rastro). */
+    function tryDrawCell(col, row, r) {
+      if (cellEdgeInMargin(col, row, r)) return false;
+      drawn.set(col + ',' + row, performance.now());
+      return true;
+    }
+
+    document.addEventListener('mousemove', function(e) {
+      if (!ready) return;
+      var r = getRect();
+      if (!r) return;
+      syncOffset(r);
+
+      var col = Math.floor((e.clientX - offsetX) / GRID);
+      var row = Math.floor((e.clientY - offsetY) / GRID);
+      var added = false;
+
+      // Interpolar desde la última posición para no saltar celdas
+      // cuando el mouse se mueve rápido
+      if (lastX !== null && lastY !== null) {
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var stepPx = GRID / 2;
+        var steps = Math.ceil(dist / stepPx);
+        for (var i = 1; i <= steps; i++) {
+          var t = i / steps;
+          if (tryDrawCell(
+            Math.floor(((lastX + dx * t) - offsetX) / GRID),
+            Math.floor(((lastY + dy * t) - offsetY) / GRID),
+            r
+          )) added = true;
+        }
+      }
+
+      // Mouse dentro del margen → no dibujar, reiniciar tracking
+      if (mouseInMargin(e, r)) {
+        lastX = lastY = null;
+        if (added && !animId) animId = requestAnimationFrame(animLoop);
+        return;
+      }
+
+      // Dibujar celda actual
+      if (tryDrawCell(col, row, r)) added = true;
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      // Arrancar loop de animación si no está corriendo
+      if (added && !animId) {
+        animId = requestAnimationFrame(animLoop);
+      }
+    });
+  })();
+
+  // ─── SCROLL CAMBIA DE PESTAÑA ──────────────────────────
+  (function() {
+    var ready = false;
+    var lastWheel = 0;
+
+    window.addEventListener('animation-started', function() {
+      ready = true;
+    });
+
+    document.addEventListener('wheel', function(e) {
+      if (!ready) return;
+      var now = Date.now();
+      if (now - lastWheel < 800) return;
+      lastWheel = now;
+
+      if (e.deltaY > 0) {
+        // Scroll down → Proyectos
+        var projBtn = document.querySelector('.side-tabs .tab[data-tab="proyectos"]');
+        if (projBtn && !projBtn.classList.contains('active')) projBtn.click();
+      } else if (e.deltaY < 0) {
+        // Scroll up → Inicio
+        var inicioBtn = document.querySelector('.side-tabs .tab[data-tab="inicio"]');
+        if (inicioBtn && !inicioBtn.classList.contains('active')) inicioBtn.click();
+      }
+    });
+  })();
+
   </script>
+
+  <div class="anim-toggles">
+    <button class="anim-btn active" data-mode="donut" aria-label="Donut ASCII"></button>
+    <button class="anim-btn" data-mode="cube" aria-label="Cubo 3D"></button>
+    <button class="anim-btn" data-mode="rain" aria-label="Gotas de lluvia"></button>
+    <button class="anim-btn" data-mode="horizon" aria-label="Horizonte ASCII"></button>
+  </div>
 
 </body>
 </html>
