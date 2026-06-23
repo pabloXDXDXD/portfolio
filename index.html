@@ -1413,7 +1413,7 @@
   // ─── GRID PERSISTENTE con margen parejo ──────────────────
   (function() {
     var GRID = 32;
-    var MARGIN = 15;
+    var MARGIN = 0;
     var offsetX = 0;
     var offsetY = 0;
     var ready = false;
@@ -1429,8 +1429,39 @@
     var drawn = new Map();        // key → timestamp de cuando se dibujó
     var animId = null;            // requestAnimationFrame id
 
+    /* Dibuja puntos en las intersecciones del grid fuera del contenido.
+       Omite puntos donde ya hay una celda dibujada. */
+    function drawGridDots(r) {
+      var dotSize = 2;
+      var alpha = 0.12;
+      ctx.fillStyle = getFillStyle() + alpha + ')';
+
+      var minCol = Math.floor(-offsetX / GRID) - 1;
+      var maxCol = Math.ceil((canvas.width - offsetX) / GRID) + 1;
+      var minRow = Math.floor(-offsetY / GRID) - 1;
+      var maxRow = Math.ceil((canvas.height - offsetY) / GRID) + 1;
+
+      for (var col = minCol; col <= maxCol; col++) {
+        for (var row = minRow; row <= maxRow; row++) {
+          var x = col * GRID + offsetX;
+          var y = row * GRID + offsetY;
+          // Solo fuera del contenido
+          if (x < r.left || x > r.right || y < r.top || y > r.bottom) {
+            // Saltar si una celda dibujada cubre esta intersección
+            if (drawn.has(col + ',' + row)) continue;
+            ctx.fillRect(x - 1, y - 1, dotSize, dotSize);
+          }
+        }
+      }
+    }
+
     window.addEventListener('animation-started', function() {
       ready = true;
+      var r = getRect();
+      if (r) {
+        syncOffset(r);
+        drawGridDots(r);
+      }
     });
 
     function getBaseAlpha() {
@@ -1473,29 +1504,13 @@
              e.clientY > r.top - MARGIN && e.clientY < r.bottom + MARGIN;
     }
 
-    /* Verifica que la celda no invada la zona de MARGIN alrededor del contenido.
-       Cada check direccional solo aplica si la celda está efectivamente
-       en esa dirección (adyacente al contenido en el eje perpendicular),
-       para no excluir celdas en esquinas que están lejos del contenido. */
+    /* Rechaza la celda solo si su centro está dentro del contenido.
+       Esto permite dibujar justo desde el borde exterior, incluso si
+       una esquina de la celda toca el contenido. */
     function cellEdgeInMargin(col, row, r) {
-      var cl = col * GRID + offsetX, ct = row * GRID + offsetY;
-      var cr = cl + GRID, cb = ct + GRID;
-      var overlapX = cl < r.right && cr > r.left;
-      var overlapY = ct < r.bottom && cb > r.top;
-
-      // Solapamiento directo con contenido
-      if (overlapX && overlapY) return true;
-
-      // Izquierda: solo si verticalmente está adyacente al contenido
-      if (cr <= r.left && overlapY && r.left - cr < MARGIN) return true;
-      // Derecha: solo si verticalmente está adyacente
-      if (cl >= r.right && overlapY && cl - r.right < MARGIN) return true;
-      // Arriba: solo si horizontalmente está adyacente
-      if (cb <= r.top && overlapX && r.top - cb < MARGIN) return true;
-      // Abajo: solo si horizontalmente está adyacente
-      if (ct >= r.bottom && overlapX && ct - r.bottom < MARGIN) return true;
-
-      return false;
+      var cx = col * GRID + offsetX + GRID / 2;
+      var cy = row * GRID + offsetY + GRID / 2;
+      return cx > r.left && cx < r.right && cy > r.top && cy < r.bottom;
     }
 
     function resize() {
@@ -1505,17 +1520,26 @@
       if (animId) { cancelAnimationFrame(animId); animId = null; }
       if (ready) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var r = getRect();
+        if (r) {
+          syncOffset(r);
+          drawGridDots(r);
+        }
       }
     }
     window.addEventListener('resize', resize);
 
-    /* Pinta TODAS las celdas. Las jóvenes (con rastro) se pintan con
-       globalAlpha más alto. Devuelve true si hay celdas en rastro. */
+    /* Pinta puntos de cuadrícula + celdas con rastro.
+       Devuelve true si hay celdas jóvenes (sigue animando). */
     function redraw() {
       var r = getRect();
       if (!r) return false;
       syncOffset(r);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Patrón base: puntos en intersecciones fuera del contenido
+      drawGridDots(r);
+
       if (drawn.size === 0) return false;
 
       var now = performance.now();
